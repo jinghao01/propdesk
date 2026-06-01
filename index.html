@@ -1068,47 +1068,51 @@ body::before {
 <div class="page" id="page-sales">
 
   <!-- Year Selector -->
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+  <!-- Year Nav -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
     <div style="display:flex;align-items:center;gap:10px;">
       <button class="btn btn-secondary btn-sm" onclick="shiftYear(-1)">‹</button>
-      <div id="year-display" style="font-size:18px;font-weight:800;letter-spacing:-0.02em;min-width:60px;text-align:center;"></div>
+      <div id="year-display" style="font-size:20px;font-weight:800;letter-spacing:-0.03em;min-width:60px;text-align:center;"></div>
       <button class="btn btn-secondary btn-sm" onclick="shiftYear(1)">›</button>
     </div>
     <button class="btn btn-primary btn-sm" onclick="openSaleModal()">+ Record Sale</button>
   </div>
 
-  <!-- Yearly Summary Cards -->
-  <div id="yearly-summary-cards" style="margin-bottom:20px"></div>
+  <!-- Dark Year Banner -->
+  <div id="yearly-summary-cards" style="margin-bottom:20px;"></div>
 
-  <!-- Month Selector -->
+  <!-- Month nav -->
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
     <button class="btn btn-secondary btn-sm" onclick="shiftMonth(-1)">‹ Prev</button>
-    <div id="month-display" style="font-size:15px;font-weight:700;min-width:120px;text-align:center;"></div>
+    <div id="month-display" style="font-size:15px;font-weight:700;min-width:140px;text-align:center;letter-spacing:-0.01em;"></div>
     <button class="btn btn-secondary btn-sm" onclick="shiftMonth(1)">Next ›</button>
-    <span style="font-size:11px;color:var(--text3);margin-left:4px;">— click month card below to jump</span>
   </div>
 
-  <!-- Monthly Summary Cards -->
-  <div id="sales-summary-cards" style="margin-bottom:20px"></div>
+  <!-- Monthly KPI cards -->
+  <div id="sales-summary-cards" style="margin-bottom:20px;"></div>
 
-  <!-- Monthly breakdown -->
-  <div class="section-header" style="margin-bottom:14px">
+  <!-- All 12 Month Cards -->
+  <div class="section-header" style="margin-bottom:14px;">
     <div class="section-title" id="months-section-title">Monthly Breakdown</div>
   </div>
-  <div class="month-grid" id="month-grid" style="margin-bottom:28px"></div>
+  <div class="month-grid" id="month-grid" style="margin-bottom:28px;"></div>
 
-  <!-- Sales log for selected month -->
-  <div class="section-header">
+  <!-- Sales Log — selected month -->
+  <div class="section-header" style="margin-bottom:12px;">
     <div class="section-title" id="sales-log-title">Sales Log</div>
+    <span style="font-size:11px;color:var(--text-3);" id="sales-log-count"></span>
   </div>
-  <table class="sales-table">
-    <thead><tr><th>Date</th><th>Buyer</th><th>Project / Unit</th><th>SPA Price</th><th>Rebate</th><th>Nett Price</th><th>Rate</th><th>Gross Comm</th><th>SST</th><th>Nett Comm</th><th>My Comm</th><th>Status</th></tr></thead>
-    <tbody id="sales-log-body"></tbody>
-  </table>
+  <div class="kpi-card" style="padding:0;overflow:hidden;margin-bottom:28px;">
+    <table class="sales-table" style="box-shadow:none;border-radius:0;border:none;">
+      <thead><tr><th>Date</th><th>Buyer</th><th>Project / Unit</th><th>SPA Price</th><th>Rebate</th><th>Nett Price</th><th>Rate</th><th>Gross Comm</th><th>SST</th><th>Nett Comm</th><th>My Comm</th><th>Status</th></tr></thead>
+      <tbody id="sales-log-body"></tbody>
+    </table>
+    <div id="sales-log-totals" style="padding:12px 16px;background:rgba(0,0,0,0.025);border-top:1px solid var(--border);display:flex;gap:24px;flex-wrap:wrap;align-items:center;"></div>
+  </div>
 
-  <!-- ── SALES BY PROJECT ──────────────── -->
-  <div style="margin-top:28px;padding:0 0 8px;">
-    <div class="section-header">
+  <!-- Sales by Project -->
+  <div style="margin-bottom:28px;">
+    <div class="section-header" style="margin-bottom:12px;">
       <div class="section-title">Sales by Project</div>
       <select class="filter-sel" id="project-view-mode" onchange="renderProjectAnalytics()" style="font-size:11px;padding:6px 12px;">
         <option value="year">This Year</option>
@@ -1403,7 +1407,7 @@ const URL_KEY     = 'propdesk_sheet_url';
 // ── HARDCODE YOUR APPS SCRIPT URL HERE ──────────────────────────────────────
 // Paste your Google Apps Script Web App URL between the quotes below.
 // After doing this, re-upload to Vercel. You will NEVER need to paste it again.
-const HARDCODED_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzBYhUdxcJZNpw9R0Pw-2-sNZMzEFcpi3JKT-jgAY3V8DtqDUoJw7HmiEaS_j0QUknZ5g/exec';
+const HARDCODED_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyIZ-a1NhQcvoJASP1w7SW5DhbNdOn4ApDdmLOu3FrtTQE96Dv1a3Tvd7MQr83DnBkKMg/exec';
 // ────────────────────────────────────────────────────────────────────────────
 
 function load(k){ try{ return JSON.parse(localStorage.getItem(k))||[]; }catch{ return []; } }
@@ -1663,7 +1667,7 @@ function renderOverview(){
   const thisMonth = now.toISOString().slice(0,7);
 
   // 2026 opening comm (booked/loan/approved)
-  const allSalesYear = sales.filter(s=>s.date&&s.date.slice(0,4)===thisYear&&s.status!=='cancellation');
+  const allSalesYear = sales.filter(s=>s.date&&s.date.slice(0,4)===thisYear&&!isCancelled(s.status));
   const yearClosingSales = allSalesYear.filter(s=>isClosing(s.status));
   const yearOpeningSales = allSalesYear.filter(s=>isOpening(s.status));
   const yearClosingComm  = yearClosingSales.reduce((a,s)=>a+(+s.myComm||0),0);
@@ -1683,7 +1687,7 @@ function renderOverview(){
   if(heroSub) heroSub.textContent = yearClosingSales.length+' SPA signed';
 
   // This month opening vs closing
-  const monthSales = sales.filter(s=>s.date&&s.date.slice(0,7)===thisMonth);
+  const monthSales = sales.filter(s=>s.date&&s.date.slice(0,7)===thisMonth&&!isCancelled(s.status));
   const mOpen = monthSales.filter(s=>isOpening(s.status));
   const mClos = monthSales.filter(s=>isClosing(s.status));
   const mOpenComm = mOpen.reduce((a,s)=>{
@@ -1993,158 +1997,198 @@ function renderLeadList(){
 // SALES & COMMISSION
 // ═══════════════════════════════════
 function renderSales(){
-  const sst        = (+config.sst||8)/100;
-  const thisMonth  = config.month || new Date().toISOString().slice(0,7);
-  const thisYear   = config.year  || thisMonth.slice(0,4);
-  const allSales   = sales.filter(s=>s.status!=='cancelled'&&s.status!=='cancellation');
+  const sst       = (+config.sst||8)/100;
+  const thisMonth = config.month || new Date().toISOString().slice(0,7);
+  const thisYear  = config.year  || thisMonth.slice(0,4);
+  const allSales  = sales.filter(s=>!isCancelled(s.status));
+  const myPct     = s=>{const mr=s.myrole||'100%';if(!isNaN(parseFloat(mr)))return parseFloat(mr)/100;return({lead:0.40,app:0.30,closer:0.30,'lead+app':0.70,'lead+closer':0.70,'app+closer':0.60,all:1.00}[mr]||1.00);};
+  const isClosingFn = s=>s.status==='spa'||s.status==='completed';
 
-  // helper: my role % per sale
-  const myPct    = s => { const mr=s.myrole||'100%'; if(!isNaN(parseFloat(mr))) return parseFloat(mr)/100; return ({lead:0.40,app:0.30,closer:0.30,'lead+app':0.70,'lead+closer':0.70,'app+closer':0.60,all:1.00}[mr]||1.00); };
-  const isClosing = s => s.status==='spa'||s.status==='completed';
+  // Year label
+  const yrEl=document.getElementById('year-display');
+  if(yrEl) yrEl.textContent=thisYear;
 
-  // yearly
-  const ySales    = allSales.filter(s=>s.date&&s.date.slice(0,4)===thisYear);
-  const yOpening  = ySales.filter(s=>isOpening(s.status));
-  const yOpenComm = yOpening.reduce((a,s)=>{
+  // Month display label
+  const months=getYearMonths(thisYear);
+  const mEl=document.getElementById('month-display');
+  if(mEl) mEl.textContent=new Date(thisMonth+'-01').toLocaleDateString('en-MY',{month:'long',year:'numeric'});
+
+  // ── Dark year banner ──
+  const ySales  = allSales.filter(s=>s.date&&s.date.slice(0,4)===thisYear);
+  const yOpen   = ySales.filter(s=>isOpening(s.status));
+  const yClos   = ySales.filter(s=>isClosingFn(s.status));
+  const yRev    = yClos.reduce((a,s)=>a+(+s.nettPrice||+s.price||0)*myPct(s),0);
+  const yGross  = yClos.reduce((a,s)=>a+(+s.gross||0)*myPct(s),0);
+  const yMyComm = yClos.reduce((a,s)=>a+(+s.myComm||0),0);
+  const ySst    = yGross-yMyComm;
+  const yOpenComm=yOpen.reduce((a,s)=>{
     if(+s.myComm) return a+(+s.myComm||0);
     const np=(+s.nettPrice||(+s.price||0)-(+s.rebate||0));
-    const sstY=(+config.sst||8)/100;
-    return a+np*(+s.rate||2)/100/(1+sstY)*myPct(s);
-  },0);
-  const yClosing  = ySales.filter(isClosing);
-  // revenue = closing sales only
-  const yRev      = yClosing.reduce((a,s)=>a+(+s.nettPrice||+s.price||0)*myPct(s),0);
-  // gross comm + my comm = closing sales only
-  const yGross    = yClosing.reduce((a,s)=>a+(+s.gross||0)*myPct(s),0);
-  const yMyComm   = yClosing.reduce((a,s)=>a+(+s.myComm||0),0);
-  const ySst      = yGross - yMyComm;
-
-  // monthly
-  const mSales    = allSales.filter(s=>s.date&&s.date.slice(0,7)===thisMonth);
-  const mOpening  = mSales.filter(s=>isOpening(s.status));
-  const mClosing  = mSales.filter(isClosing);
-  // revenue = closing sales only, based on my portion
-  const mRev      = mClosing.reduce((a,s)=>a+(+s.nettPrice||+s.price||0)*myPct(s),0);
-  // gross comm + my comm = closing sales only
-  const mGross    = mClosing.reduce((a,s)=>a+(+s.gross||0)*myPct(s),0);
-  const mMyComm   = mClosing.reduce((a,s)=>a+(+s.myComm||0),0);
-  // opening comm = booked/loan/approved (use saved myComm if exists, else estimate)
-  const mOpeningComm = mOpening.reduce((a,s)=>{
-    if(+s.myComm) return a+(+s.myComm||0);
-    const nettPr=(+s.nettPrice||(+s.price||0)-(+s.rebate||0));
-    const sst=(+config.sst||8)/100;
-    const gross=nettPr*(+s.rate||2)/100;
-    return a+gross/(1+sst)*myPct(s);
+    return a+np*(+s.rate||2)/100/(1+sst)*myPct(s);
   },0);
 
-  // labels
-  const yrEl = document.getElementById('year-display');
-  if(yrEl) yrEl.textContent = thisYear;
-  const mEl = document.getElementById('month-display');
-  if(mEl) mEl.textContent = fmtMonthLabel(thisMonth);
-  const titleEl = document.getElementById('sales-log-title');
-  if(titleEl) titleEl.textContent = 'Sales \u2014 ' + fmtMonthLabel(thisMonth);
-  const mSecEl = document.getElementById('months-section-title');
-  if(mSecEl) mSecEl.textContent = 'Monthly Breakdown \u2014 ' + thisYear;
-
-  // yearly banner
-  const yelEl = document.getElementById('yearly-summary-cards');
-  if(yelEl) yelEl.innerHTML = `
-    <div class="year-banner-inner">
-      <div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.45);font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">${thisYear} Sales</div>
-        <div style="font-size:28px;font-weight:800;color:#fff;letter-spacing:-0.03em;line-height:1;">${ySales.length}</div>
-        <div style="font-size:11px;color:rgba(255,255,255,0.3);margin-top:3px;">
-          🟠 ${yOpening.length} opening &nbsp;·&nbsp; 🟢 ${yClosing.length} closing
+  const yelEl=document.getElementById('yearly-summary-cards');
+  if(yelEl) yelEl.innerHTML=`
+    <div style="background:linear-gradient(140deg,#111110,#1c1c2e 60%,#0f1420);border-radius:var(--r-xl);padding:24px 28px;border:1px solid rgba(255,255,255,0.045);box-shadow:0 16px 48px rgba(0,0,0,0.18);position:relative;overflow:hidden;">
+      <div style="position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,0.12) 0%,transparent 65%);pointer-events:none;"></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;position:relative;z-index:1;">
+        <div>
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:rgba(255,255,255,0.35);margin-bottom:6px;">${thisYear} Total Sales</div>
+          <div style="font-size:28px;font-weight:800;color:#fff;letter-spacing:-0.04em;line-height:1;">${ySales.length}</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;">🟠${yOpen.length} open · 🟢${yClos.length} close</div>
+        </div>
+        <div>
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:rgba(255,255,255,0.35);margin-bottom:6px;">${thisYear} Revenue</div>
+          <div style="font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.03em;line-height:1;">${fmtRM(yRev)}</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;">closing sales</div>
+        </div>
+        <div>
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:rgba(251,146,60,0.7);margin-bottom:6px;">🟠 ${thisYear} Opening Comm</div>
+          <div style="font-size:22px;font-weight:800;color:rgba(251,146,60,0.9);letter-spacing:-0.03em;line-height:1;">${fmtRMExact(yOpenComm)}</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;">${yOpen.length} pending SPA</div>
+        </div>
+        <div>
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:rgba(74,222,128,0.7);margin-bottom:6px;">🟢 ${thisYear} Closing Comm</div>
+          <div style="font-size:22px;font-weight:800;color:#4ade80;letter-spacing:-0.03em;line-height:1;">${fmtRMExact(yMyComm)}</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;">after SST (-${fmtRMExact(ySst)})</div>
         </div>
       </div>
-      <div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.45);font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">${thisYear} Revenue (Closing)</div>
-        <div style="font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.03em;line-height:1;">${fmtRM(yRev)}</div>
-        <div style="font-size:11px;color:rgba(255,255,255,0.3);margin-top:3px;">SPA-signed nett price</div>
-      </div>
-      <div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.45);font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">🟠 ${thisYear} Opening Comm</div>
-        <div style="font-size:22px;font-weight:800;color:rgba(251,146,60,0.9);letter-spacing:-0.03em;line-height:1;">${fmtRMExact(yOpenComm)}</div>
-        <div style="font-size:11px;color:rgba(255,255,255,0.3);margin-top:3px;">${yOpening.length} pending SPA</div>
-      </div>
-      <div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.45);font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">${thisYear} My Comm</div>
-        <div style="font-size:22px;font-weight:800;color:#4cd964;letter-spacing:-0.03em;line-height:1;">${fmtRMExact(yMyComm)}</div>
-        <div style="font-size:11px;color:rgba(255,255,255,0.3);margin-top:3px;">my portion after SST</div>
-      </div>
     </div>`;
 
-  // monthly cards
-  document.getElementById('sales-summary-cards').innerHTML = `
+  // ── Monthly KPI cards ──
+  const mSales   = allSales.filter(s=>s.date&&s.date.slice(0,7)===thisMonth&&!isCancelled(s.status));
+  const mOpening = mSales.filter(s=>isOpening(s.status));
+  const mClosing = mSales.filter(s=>isClosingFn(s.status));
+  const mRev     = mClosing.reduce((a,s)=>a+(+s.nettPrice||+s.price||0)*myPct(s),0);
+  const mMyComm  = mClosing.reduce((a,s)=>a+(+s.myComm||0),0);
+  const mOpeningComm=mOpening.reduce((a,s)=>{
+    if(+s.myComm) return a+(+s.myComm||0);
+    const np=(+s.nettPrice||(+s.price||0)-(+s.rebate||0));
+    return a+np*(+s.rate||2)/100/(1+sst)*myPct(s);
+  },0);
+
+  const d=new Date(thisMonth+'-01');
+  const monthLabel=d.toLocaleDateString('en-MY',{month:'long',year:'numeric'});
+  const secTitle=document.getElementById('months-section-title');
+  if(secTitle) secTitle.textContent='Monthly Breakdown — '+thisYear;
+  const logTitle=document.getElementById('sales-log-title');
+  if(logTitle) logTitle.textContent='Sales Log — '+monthLabel;
+
+  const sumEl=document.getElementById('sales-summary-cards');
+  if(sumEl) sumEl.innerHTML=`
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
-      <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:rgba(37,99,235,0.08)">📋</div></div><div class="kpi-val">${mSales.length}</div><div class="kpi-label">Sales — 🟠${mOpening.length} open · 🟢${mClosing.length} close</div></div>
+      <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:rgba(37,99,235,0.08)">📋</div></div><div class="kpi-val">${mSales.length}</div><div class="kpi-label">🟠${mOpening.length} open · 🟢${mClosing.length} close</div></div>
       <div class="kpi-card" style="--glow:rgba(180,83,9,0.06)"><div class="kpi-top"><div class="kpi-icon" style="background:var(--orange-bg)">🟠</div></div><div class="kpi-val" style="font-size:18px;color:var(--orange)">${fmtRMExact(mOpeningComm)}</div><div class="kpi-label">Opening Comm (${mOpening.length} deal${mOpening.length!==1?'s':''})</div></div>
       <div class="kpi-card" style="--glow:rgba(21,128,61,0.06)"><div class="kpi-top"><div class="kpi-icon" style="background:var(--green-bg)">🟢</div></div><div class="kpi-val" style="font-size:18px;color:var(--green)">${fmtRMExact(mMyComm)}</div><div class="kpi-label">Closing Comm (${mClosing.length} SPA)</div></div>
-      <div class="kpi-card" style="--glow:rgba(21,128,61,0.06)"><div class="kpi-top"><div class="kpi-icon" style="background:var(--green-bg)">💵</div></div><div class="kpi-val" style="font-size:18px;color:var(--green)">${fmtRM(mRev)}</div><div class="kpi-label">My Revenue (Closing)</div></div>
+      <div class="kpi-card" style="--glow:rgba(21,128,61,0.06)"><div class="kpi-top"><div class="kpi-icon" style="background:#e9faf0">💵</div></div><div class="kpi-val" style="font-size:18px;color:var(--green)">${fmtRM(mRev)}</div><div class="kpi-label">My Revenue (Closing)</div></div>
     </div>`;
 
-  // 12-month grid for selected year
-  const months  = getYearMonths(thisYear);
-  const maxRev  = Math.max(...months.map(m=>allSales.filter(s=>s.date&&s.date.slice(0,7)===m).reduce((a,s)=>a+(+s.nettPrice||+s.price||0)*myPct(s),0)),1);
-  document.getElementById('month-grid').innerHTML = months.map(m=>{
-    const ms      = allSales.filter(s=>s.date&&s.date.slice(0,7)===m);
-    const msClos  = ms.filter(isClosing);
-    const msOpen  = ms.filter(s=>isOpening(s.status));
-    const rev     = ms.reduce((a,s)=>a+(+s.nettPrice||+s.price||0)*myPct(s),0);
-    const comm    = msClos.reduce((a,s)=>a+(+s.myComm||0),0);
-    const openComm= msOpen.reduce((a,s)=>{
+  // ── All 12 month cards ──
+  const maxRev=Math.max(...months.map(m=>allSales.filter(s=>s.date&&s.date.slice(0,7)===m&&!isCancelled(s.status)).reduce((a,s)=>a+(+s.nettPrice||+s.price||0)*myPct(s),0)),1);
+  const mgEl=document.getElementById('month-grid');
+  if(mgEl) mgEl.innerHTML=months.map(m=>{
+    const ms     = allSales.filter(s=>s.date&&s.date.slice(0,7)===m&&!isCancelled(s.status));
+    const msClos = ms.filter(s=>isClosingFn(s.status));
+    const msOpen = ms.filter(s=>isOpening(s.status));
+    const rev    = msClos.reduce((a,s)=>a+(+s.nettPrice||+s.price||0)*myPct(s),0);
+    const comm   = msClos.reduce((a,s)=>a+(+s.myComm||0),0);
+    const openC  = msOpen.reduce((a,s)=>{
       if(+s.myComm) return a+(+s.myComm||0);
       const np=(+s.nettPrice||(+s.price||0)-(+s.rebate||0));
-      const sst=(+config.sst||8)/100;
       return a+np*(+s.rate||2)/100/(1+sst)*myPct(s);
     },0);
-    const openCt  = msOpen.length;
-    const closeCt = msClos.length;
-    const isCur = m===thisMonth;
+    const isCur=m===thisMonth;
     return `<div class="month-card${isCur?' selected':''}" onclick="selectMonth('${m}')">
       <div class="month-card-top">
         <div class="month-name">${fmtMonthLabel(m)}</div>
-        <div class="month-units">${ms.length>0?'🟠'+openCt+' 🟢'+closeCt:'no sales'}</div>
+        <div class="month-units">${ms.length>0?'🟠'+msOpen.length+' 🟢'+msClos.length:'—'}</div>
       </div>
-      <div class="month-rev">${rev>0?fmtRM(rev):'<span style="color:var(--text3);font-size:13px">\u2014</span>'}</div>
-      <div class="month-comm">${comm>0?'<span style=\"color:var(--green)\">🟢 '+fmtRMExact(comm)+'</span>':''} ${openComm>0?'<span style=\"color:var(--orange)\">🟠 '+fmtRMExact(openComm)+'</span>':''} ${comm===0&&openComm===0?('<span style=\"color:var(--text-3)\">'+(ms.length>0?'pending':'—')+'</span>'):''}
+      <div class="month-rev">${rev>0?fmtRM(rev):'<span style="color:var(--text-3);font-size:13px">—</span>'}</div>
+      <div class="month-comm">
+        ${comm>0?'<span style="color:var(--green)">🟢 '+fmtRMExact(comm)+'</span>':''}
+        ${openC>0?(comm>0?' · ':'')+'<span style="color:var(--orange)">🟠 '+fmtRMExact(openC)+'</span>':''}
+        ${comm===0&&openC===0?'<span style="color:var(--text-3)">'+(ms.length>0?'pending':'—')+'</span>':''}
       </div>
       <div class="month-bar-bg"><div class="month-bar-fill" style="width:${Math.round(rev/maxRev*100)}%"></div></div>
     </div>`;
   }).join('');
 
-  // sales log for selected month
-  const monthSales = [...sales].filter(s=>s.date&&s.date.slice(0,7)===thisMonth)
-    .sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
-  document.getElementById('sales-log-body').innerHTML = monthSales.length===0
-    ? `<tr><td colspan="12" style="text-align:center;padding:28px;color:var(--text3)">No sales for ${fmtMonthLabel(thisMonth)} — click "+ Record Sale"</td></tr>`
-    : monthSales.map(s=>{
-        const sRate   = (+s.rate||2)/100;
-        const rebate  = +s.rebate||0;
-        const nettPr  = (+s.price||0) - rebate;
-        const gross   = s.gross    != null ? s.gross    : nettPr * sRate;
-        const nettC   = s.nettComm != null ? s.nettComm : gross / (1+sst);
-        const sstAmt  = gross - nettC;
-        const myComm  = s.myComm   != null ? s.myComm   : nettC;
-        return `<tr class="data-row" onclick="openSaleModal('${s.id}')">
-          <td style="font-size:12px;color:var(--text2)">${s.date||'—'}</td>
-          <td><strong>${esc(s.buyer)}</strong></td>
-          <td style="font-size:11px">${esc(s.project||'—')}${s.unitno?'<br><span style="color:var(--text3)">'+esc(s.unitno)+'</span>':''}</td>
-          <td>${fmtRM(+s.price||0)}</td>
-          <td style="font-size:12px;color:var(--red)">${rebate>0?'-'+fmtRM(rebate):'—'}</td>
-          <td style="font-size:12px">${fmtRM(nettPr)}</td>
-          <td style="font-size:12px;color:var(--text2)">${s.rate||'—'}%</td>
-          <td>${fmtRMExact(gross)}</td>
-          <td style="color:var(--red);font-size:12px">-${fmtRMExact(sstAmt)}</td>
-          <td style="color:var(--green);font-weight:600">${fmtRMExact(nettC)}</td>
-          <td style="color:var(--accent);font-weight:700">${fmtRMExact(myComm)}</td>
-          <td>${(()=>{const l=saleLabel(s.status);return `<span class="sale-status ${l.cls}">${l.text}</span>`})()}</td>
-        </tr>`;
-      }).join('');
+  renderSalesLog();
+  renderProjectAnalytics();
 }
 
-function recalcAll(){ calcSaleComm(); }
+
+
+function renderSalesLog(){
+  const sst       = (+config.sst||8)/100;
+  const thisMonth = config.month || new Date().toISOString().slice(0,7);
+  const myPct     = s=>{const mr=s.myrole||'100%';if(!isNaN(parseFloat(mr)))return parseFloat(mr)/100;return 1;};
+  const isClosingFn=s=>s.status==='spa'||s.status==='completed';
+
+  // Selected month sales, newest first
+  const monthSales=[...sales]
+    .filter(s=>s.date&&s.date.slice(0,7)===thisMonth)
+    .sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+
+  const tbody=document.getElementById('sales-log-body');
+  if(!tbody) return;
+
+  const cntEl=document.getElementById('sales-log-count');
+  const nonCancelled=monthSales.filter(s=>!isCancelled(s.status));
+  if(cntEl) cntEl.textContent=monthSales.length+' record'+(monthSales.length!==1?'s':'');
+
+  if(monthSales.length===0){
+    tbody.innerHTML=`<tr><td colspan="12" style="text-align:center;padding:28px;color:var(--text-3);">No sales for this month — click "+ Record Sale"</td></tr>`;
+    const totEl=document.getElementById('sales-log-totals');
+    if(totEl) totEl.innerHTML='';
+    return;
+  }
+
+  tbody.innerHTML=monthSales.map(s=>{
+    const sRate  =(+s.rate||2)/100;
+    const rebate =+s.rebate||0;
+    const nettPr =(+s.price||0)-rebate;
+    const gross  =s.gross!=null?s.gross:nettPr*sRate;
+    const nettC  =s.nettComm!=null?s.nettComm:gross/(1+sst);
+    const sstAmt =gross-nettC;
+    const myC    =s.myComm!=null?s.myComm:nettC;
+    const ss     =getSaleStatus(s.status);
+    const isCan  =isCancelled(s.status);
+    return `<tr class="data-row" onclick="openSaleModal('${s.id}')" style="${isCan?'opacity:0.45;':''}">
+      <td style="font-size:12px;color:var(--text-2);">${s.date||'—'}</td>
+      <td><strong>${esc(s.buyer)}</strong>${s.phone?'<br><span style="font-size:10px;color:var(--text-3)">'+esc(s.phone)+'</span>':''}</td>
+      <td style="font-size:11px;">${esc(s.project||'—')}${s.unitno?'<br><span style="color:var(--text-3)">'+esc(s.unitno)+'</span>':''}</td>
+      <td>${fmtRM(+s.price||0)}</td>
+      <td style="font-size:12px;color:var(--red);">${rebate>0?'-'+fmtRM(rebate):'—'}</td>
+      <td style="font-size:12px;">${fmtRM(nettPr)}</td>
+      <td style="font-size:12px;color:var(--text-2);">${s.rate||'—'}%</td>
+      <td>${fmtRMExact(gross)}</td>
+      <td style="color:var(--red);font-size:12px;">-${fmtRMExact(sstAmt)}</td>
+      <td style="color:var(--green);font-weight:600;">${fmtRMExact(nettC)}</td>
+      <td style="color:var(--blue);font-weight:700;">${isCan?'—':fmtRMExact(myC)}</td>
+      <td><span class="ss-pill ${ss.cls}">${ss.text}</span></td>
+    </tr>`;
+  }).join('');
+
+  // Totals footer
+  const closingRows =nonCancelled.filter(s=>isClosingFn(s.status));
+  const openingRows =nonCancelled.filter(s=>isOpening(s.status));
+  const totSPA      =closingRows.reduce((a,s)=>a+(+s.price||0),0);
+  const totMyComm   =closingRows.reduce((a,s)=>a+(+s.myComm||0),0);
+  const totOpenComm =openingRows.reduce((a,s)=>{
+    if(+s.myComm) return a+(+s.myComm||0);
+    const np=(+s.nettPrice||(+s.price||0)-(+s.rebate||0));
+    return a+np*(+s.rate||2)/100/(1+sst)*myPct(s);
+  },0);
+  const totEl=document.getElementById('sales-log-totals');
+  if(totEl) totEl.innerHTML=`
+    <span style="font-size:12px;color:var(--text-3);font-weight:600;">${nonCancelled.length} active</span>
+    <span style="font-size:12px;font-weight:600;color:var(--text-2);">SPA: <strong style="color:var(--text);">${fmtRM(totSPA)}</strong></span>
+    <span style="font-size:12px;font-weight:600;">🟠 Opening: <strong style="color:var(--orange);">${fmtRMExact(totOpenComm)}</strong></span>
+    <span style="font-size:12px;font-weight:600;">🟢 Closing: <strong style="color:var(--green);">${fmtRMExact(totMyComm)}</strong></span>
+    <span style="font-size:12px;font-weight:700;">Total My Comm: <strong style="color:var(--blue);">${fmtRMExact(totOpenComm+totMyComm)}</strong></span>`;
+}
+
 
 function renderProjectAnalytics(){
   const modeEl = document.getElementById('project-view-mode');
@@ -2223,8 +2267,6 @@ function selectMonth(m){
   persist(CONF_KEY, config);
   renderSales();
 }
-
-  renderProjectAnalytics();
 
 function shiftMonth(dir){
   const cur = config.month || new Date().toISOString().slice(0,7);
@@ -2673,23 +2715,30 @@ function updateSheetStatus(url){
 async function testSheet(){
   const url=document.getElementById('settings-url').value.trim();
   if(!url){showToast('Enter URL first');return;}
-  showToast('Testing connection...');
+  showToast('Testing...');
   try{
-    await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({_type:'test',name:'PropDesk Connection Test'})});
-    showToast('✅ Connected — check your Sheet!');
-  }catch(e){ showToast('❌ Error — check URL'); }
+    await fetch(url,{
+      method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'text/plain'},
+      body:JSON.stringify({_type:'test',name:'PropDesk Test'})
+    });
+    showToast('✅ Request sent — check your Sheet for a test row');
+  }catch(e){ showToast('❌ Network error: '+e.message); }
 }
 
 async function pushToSheet(item, type='lead'){
   const url=getURL(); if(!url) return;
   try{
+    // no-cors required for Google Apps Script POST — response is opaque but request goes through
     await fetch(url,{
-      method:'POST', mode:'no-cors',
-      headers:{'Content-Type':'application/json'},
+      method:'POST',
+      mode:'no-cors',
+      headers:{'Content-Type':'text/plain'}, // text/plain avoids preflight on GAS
       body:JSON.stringify({...item, _type:type})
     });
-  }catch(e){}
+  }catch(e){
+    console.warn('Sheet push failed:',e.message);
+  }
 }
 
 async function pushLeadToSheet(l)  { await pushToSheet(l,'lead'); }
@@ -2796,75 +2845,72 @@ function updateSyncDot(){
   if(lbl) lbl.textContent = url ? 'Sheet connected' : 'Not connected';
 }
 
+async function fetchFromSheet(url, type){
+  return new Promise((resolve)=>{
+    // Use script-tag injection to bypass CORS on GET requests
+    const cbName = '_gscb_'+type+'_'+Date.now();
+    const script  = document.createElement('script');
+    const timeout = setTimeout(()=>{ cleanup(); resolve(null); }, 8000);
+    function cleanup(){ try{document.head.removeChild(script);}catch(e){} delete window[cbName]; clearTimeout(timeout); }
+    window[cbName] = (data)=>{ cleanup(); resolve(data); };
+    script.src = url+'?type='+type+'&callback='+cbName;
+    script.onerror = ()=>{ cleanup(); resolve(null); };
+    document.head.appendChild(script);
+  });
+}
+
 async function loadFromSheet(){
-  const url = getURL(); if(!url) return;
-  showToast('Loading data from Sheet...');
+  const url = getURL(); if(!url){ updateSyncDot(); return; }
+  showToast('⏳ Loading from Sheet...');
   try {
-    // Load leads
-    const lRes = await fetch(url+'?type=leads', {mode:'cors'});
-    if(lRes.ok){
-      const lData = await lRes.json();
-      if(lData.result==='success' && lData.data && lData.data.length > 0){
-        // Merge: sheet data takes priority, keep local items not in sheet
-        const sheetIds = new Set(lData.data.map(r=>String(r['id']||r['ID']||'')).filter(Boolean));
-        const localOnly = leads.filter(l=>!sheetIds.has(String(l.id)));
-        leads = [...lData.data.map(r=>({
-          id:        String(r['id']||r['ID']||Date.now()),
-          name:      r['Name']||r['name']||'',
-          phone:     r['Phone']||r['phone']||'',
-          source:    r['Source']||r['source']||'',
-          occupation:r['Occupation']||r['occupation']||'',
-          buyerType: r['Buyer Type']||r['buyerType']||'',
-          projects:  (r['Projects']||r['projects']||'').split(',').map(s=>s.trim()).filter(Boolean),
-          status:    r['Status']||r['status']||'new',
-          turnupDate:r['Turnup Date']||r['turnupDate']||'',
-          budget:    r['Budget']||r['budget']||'',
-          financing: r['Financing']||r['financing']||'',
-          properties:r['Properties']||r['properties']||'',
-          followup:  r['Followup']||r['followup']||'',
-          nextAction:r['Next Action']||r['nextAction']||'',
-          notes:     r['Notes']||r['notes']||'',
-          dateAdded: r['Date Added']||r['dateAdded']||'',
-          createdAt: r['Date Added']||r['dateAdded']||new Date().toISOString(),
-          heatScores:{urgency:0,budget:0,decision:0,interest:0},
-        })), ...localOnly];
-        persist(LEADS_KEY, leads);
-      }
+    // ── Load Leads ──
+    const lData = await fetchFromSheet(url, 'leads');
+    if(lData && lData.result==='success' && Array.isArray(lData.data) && lData.data.length>0){
+      // GAS already returns camelCase fields matching app structure
+      // Merge: sheet wins for existing records, keep local-only records
+      const sheetIds = new Set(lData.data.map(r=>String(r.id||'')).filter(Boolean));
+      const localOnly = leads.filter(l=>l.id&&!l.id.startsWith('gs_')&&!sheetIds.has(String(l.id)));
+      leads = [
+        ...lData.data.map(r=>({
+          ...r,
+          id:        String(r.id||'gs_'+Date.now()),
+          projects:  Array.isArray(r.projects)?r.projects:[],
+          heatScores:r.heatScores||{urgency:0,budget:0,decision:0,interest:0},
+          createdAt: r.createdAt||r.dateAdded||new Date().toISOString(),
+        })),
+        ...localOnly
+      ];
+      persist(LEADS_KEY, leads);
     }
-    // Load sales
-    const sRes = await fetch(url+'?type=sales', {mode:'cors'});
-    if(sRes.ok){
-      const sData = await sRes.json();
-      if(sData.result==='success' && sData.data && sData.data.length > 0){
-        const sheetIds = new Set(sData.data.map(r=>String(r['id']||r['ID']||'')).filter(Boolean));
-        const localOnly = sales.filter(s=>!sheetIds.has(String(s.id)));
-        sales = [...sData.data.map(r=>({
-          id:       String(r['id']||r['ID']||Date.now()),
-          buyer:    r['Buyer']||r['buyer']||'',
-          phone:    r['Phone']||r['phone']||'',
-          project:  r['Project']||r['project']||'',
-          unitno:   r['Unit No']||r['unitno']||'',
-          price:    +(r['SPA Price']||r['price']||0),
-          rebate:   +(r['Rebate']||r['rebate']||0),
-          nettPrice:+(r['Nett Price']||r['nettPrice']||0),
-          rate:     +(r['Rate']||r['rate']||0),
-          gross:    +(r['Gross Comm']||r['gross']||0),
-          nettComm: +(r['Nett Comm']||r['nettComm']||0),
-          myrole:   r['My %']||r['myrole']||'100%',
-          myComm:   +(r['My Comm']||r['myComm']||0),
-          status:   r['Status']||r['status']||'booked',
-          date:     r['Date']||r['date']||'',
-          notes:    r['Notes']||r['notes']||'',
-          createdAt:r['Date']||r['date']||new Date().toISOString(),
-        })), ...localOnly];
-        persist(SALES_KEY, sales);
-      }
+
+    // ── Load Sales ──
+    const sData = await fetchFromSheet(url, 'sales');
+    if(sData && sData.result==='success' && Array.isArray(sData.data) && sData.data.length>0){
+      const sheetIds = new Set(sData.data.map(r=>String(r.id||'')).filter(Boolean));
+      const localOnly = sales.filter(s=>s.id&&!s.id.startsWith('gs_')&&!sheetIds.has(String(s.id)));
+      sales = [
+        ...sData.data.map(r=>({
+          ...r,
+          id:       String(r.id||'gs_'+Date.now()),
+          price:    +(r.price||0),
+          rebate:   +(r.rebate||0),
+          nettPrice:+(r.nettPrice||0),
+          rate:     +(r.rate||0),
+          gross:    +(r.gross||0),
+          nettComm: +(r.nettComm||0),
+          myComm:   +(r.myComm||0),
+          createdAt:r.createdAt||r.date||new Date().toISOString(),
+        })),
+        ...localOnly
+      ];
+      persist(SALES_KEY, sales);
     }
-    showToast('✅ Data loaded from Sheet');
+
+    showToast('✅ Data synced from Sheet');
     renderPage(currentPage);
-  } catch(e) {
-    // CORS blocked or error — silently continue with local data
-    console.log('Sheet load skipped (CORS):', e.message);
+  } catch(e){
+    console.warn('Sheet load error:', e.message);
+    showToast('⚠️ Sheet load failed — using local data');
   }
 }
 
