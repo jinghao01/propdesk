@@ -1382,8 +1382,13 @@ body::before {
         <button class="btn btn-secondary" onclick="testSheet()">Test</button>
       </div>
       <div style="display:flex;gap:8px">
-        <button class="btn btn-primary" onclick="syncAllToSheet()" style="flex:1">☁ Sync All to Sheet</button>
+        <button class="btn btn-primary" onclick="debugSheet()" style="flex:1">🔍 Full Diagnostic</button>
+        <button class="btn btn-secondary" onclick="loadFromSheet()">↻ Reload</button>
       </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-secondary" onclick="syncAllToSheet()" style="flex:1">☁ Sync All to Sheet</button>
+      </div>
+      <div id="sheet-debug-output" style="font-size:11px;color:var(--text-2);padding:8px 10px;background:rgba(0,0,0,0.03);border-radius:10px;white-space:pre-wrap;display:none;"></div>
       <div style="border-top:1px solid var(--border);padding-top:14px;display:flex;gap:8px">
         <button class="btn btn-secondary" onclick="exportCSV()" style="flex:1">Export CSV</button>
         <button class="btn btn-danger" onclick="clearAll()">Clear All Data</button>
@@ -1407,7 +1412,7 @@ const URL_KEY     = 'propdesk_sheet_url';
 // ── HARDCODE YOUR APPS SCRIPT URL HERE ──────────────────────────────────────
 // Paste your Google Apps Script Web App URL between the quotes below.
 // After doing this, re-upload to Vercel. You will NEVER need to paste it again.
-const HARDCODED_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyIZ-a1NhQcvoJASP1w7SW5DhbNdOn4ApDdmLOu3FrtTQE96Dv1a3Tvd7MQr83DnBkKMg/exec';
+const HARDCODED_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxxKsyRiyHpYtnYfDgU_IqC52BTXqAd6jqoFJknv5VpggU1Yti3fxnQzEUxPUrpe5GxQw/exec';
 // ────────────────────────────────────────────────────────────────────────────
 
 function load(k){ try{ return JSON.parse(localStorage.getItem(k))||[]; }catch{ return []; } }
@@ -2713,17 +2718,60 @@ function updateSheetStatus(url){
   el.className='sheet-status '+(url?'ok':'none');
 }
 async function testSheet(){
-  const url=document.getElementById('settings-url').value.trim();
-  if(!url){showToast('Enter URL first');return;}
-  showToast('Testing...');
-  try{
-    await fetch(url,{
-      method:'POST', mode:'no-cors',
-      headers:{'Content-Type':'text/plain'},
-      body:JSON.stringify({_type:'test',name:'PropDesk Test'})
-    });
-    showToast('✅ Request sent — check your Sheet for a test row');
-  }catch(e){ showToast('❌ Network error: '+e.message); }
+  const url = (document.getElementById('settings-url')||{value:''}).value.trim() || getURL();
+  if(!url){ showToast('No URL configured'); return; }
+  showToast('Testing connection...');
+
+  // Test 1: GET read via JSONP
+  try {
+    const data = await fetchFromSheet(url, 'leads');
+    if(data && data.result === 'success'){
+      const count = Array.isArray(data.data) ? data.data.length : 0;
+      showToast('✅ Sheet connected — '+count+' leads found');
+      // If we got data, reload
+      if(count > 0){ loadFromSheet(); }
+      return;
+    }
+    if(data && data.result === 'error'){
+      showToast('⚠️ Sheet error: ' + (data.message||'unknown'));
+      return;
+    }
+    showToast('⚠️ No response — check script deployment');
+  } catch(e){
+    showToast('❌ Connection failed: '+e.message);
+  }
+}
+
+async function debugSheet(){
+  const url = getURL();
+  if(!url){ alert('No URL set'); return; }
+  const statusEl = document.getElementById('sheet-debug-output');
+  if(statusEl){ statusEl.style.display='block'; statusEl.textContent='Testing...'; }
+
+  try {
+    const [lData, sData] = await Promise.all([
+      fetchFromSheet(url, 'leads'),
+      fetchFromSheet(url, 'sales'),
+    ]);
+
+    const lCount = lData&&lData.result==='success'&&Array.isArray(lData.data)?lData.data.length:0;
+    const sCount = sData&&sData.result==='success'&&Array.isArray(sData.data)?sData.data.length:0;
+    const lErr   = lData?lData.result==='error'?'Error: '+lData.message:'OK':'No response';
+    const sErr   = sData?sData.result==='error'?'Error: '+sData.message:'OK':'No response';
+
+    const msg = 'Leads: '+lErr+(lCount?' ('+lCount+' rows)':'') + '\nSales: '+sErr+(sCount?' ('+sCount+' rows)':'');
+    if(statusEl){ statusEl.style.display='block'; statusEl.textContent=msg; }
+    alert('Sheet Diagnostics:\n\n'+msg);
+
+    if(lCount>0||sCount>0){
+      showToast('✅ Connected — loading data...');
+      loadFromSheet();
+    }
+  } catch(e){
+    const msg = 'Error: '+e.message;
+    if(statusEl){ statusEl.style.display='block'; statusEl.textContent=msg; }
+    alert('Connection failed:\n'+msg);
+  }
 }
 
 async function pushToSheet(item, type='lead'){
@@ -2862,36 +2910,48 @@ async function fetchFromSheet(url, type){
 async function loadFromSheet(){
   const url = getURL(); if(!url){ updateSyncDot(); return; }
   showToast('⏳ Loading from Sheet...');
+  let loaded = false;
+
   try {
     // ── Load Leads ──
     const lData = await fetchFromSheet(url, 'leads');
-    if(lData && lData.result==='success' && Array.isArray(lData.data) && lData.data.length>0){
-      // GAS already returns camelCase fields matching app structure
-      // Merge: sheet wins for existing records, keep local-only records
+    if(lData && lData.result==='success' && Array.isArray(lData.data)){
+      // Sheet is source of truth — replace fully, no merging
+      // Only keep local leads that were added THIS session (not yet pushed)
+      // identified by numeric timestamp IDs (created locally after last sync)
       const sheetIds = new Set(lData.data.map(r=>String(r.id||'')).filter(Boolean));
-      const localOnly = leads.filter(l=>l.id&&!l.id.startsWith('gs_')&&!sheetIds.has(String(l.id)));
+      // Local leads not in sheet = added locally but not yet synced
+      const pendingLocal = leads.filter(l=>{
+        const lid = String(l.id||'');
+        return lid && !sheetIds.has(lid) && !lid.startsWith('gs_');
+      });
       leads = [
         ...lData.data.map(r=>({
           ...r,
-          id:        String(r.id||'gs_'+Date.now()),
-          projects:  Array.isArray(r.projects)?r.projects:[],
+          id:        String(r.id||'gs_'+Math.random().toString(36).slice(2)),
+          projects:  Array.isArray(r.projects)?r.projects:
+                     (typeof r.projects==='string'&&r.projects?r.projects.split(',').map(s=>s.trim()).filter(Boolean):[]),
           heatScores:r.heatScores||{urgency:0,budget:0,decision:0,interest:0},
           createdAt: r.createdAt||r.dateAdded||new Date().toISOString(),
         })),
-        ...localOnly
+        ...pendingLocal
       ];
       persist(LEADS_KEY, leads);
+      loaded = true;
     }
 
     // ── Load Sales ──
     const sData = await fetchFromSheet(url, 'sales');
-    if(sData && sData.result==='success' && Array.isArray(sData.data) && sData.data.length>0){
+    if(sData && sData.result==='success' && Array.isArray(sData.data)){
       const sheetIds = new Set(sData.data.map(r=>String(r.id||'')).filter(Boolean));
-      const localOnly = sales.filter(s=>s.id&&!s.id.startsWith('gs_')&&!sheetIds.has(String(s.id)));
+      const pendingLocal = sales.filter(s=>{
+        const sid = String(s.id||'');
+        return sid && !sheetIds.has(sid) && !sid.startsWith('gs_');
+      });
       sales = [
         ...sData.data.map(r=>({
           ...r,
-          id:       String(r.id||'gs_'+Date.now()),
+          id:       String(r.id||'gs_'+Math.random().toString(36).slice(2)),
           price:    +(r.price||0),
           rebate:   +(r.rebate||0),
           nettPrice:+(r.nettPrice||0),
@@ -2901,13 +2961,18 @@ async function loadFromSheet(){
           myComm:   +(r.myComm||0),
           createdAt:r.createdAt||r.date||new Date().toISOString(),
         })),
-        ...localOnly
+        ...pendingLocal
       ];
       persist(SALES_KEY, sales);
+      loaded = true;
     }
 
-    showToast('✅ Data synced from Sheet');
-    renderPage(currentPage);
+    if(loaded){
+      showToast('✅ Data loaded — '+leads.length+' leads, '+sales.length+' sales');
+      renderPage(currentPage);
+    } else {
+      showToast('⚠️ Sheet returned no data — check your Sheet URL');
+    }
   } catch(e){
     console.warn('Sheet load error:', e.message);
     showToast('⚠️ Sheet load failed — using local data');
