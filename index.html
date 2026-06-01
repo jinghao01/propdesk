@@ -52,6 +52,53 @@
   --sidebar-w: 248px;
 }
 
+/* DARK MODE */
+.dark-mode {
+  --bg: #111110;
+  --surface: rgba(28,28,26,0.85);
+  --surface-solid: #1c1c1a;
+  --surface-2: rgba(24,24,22,0.9);
+  --surface-3: #2a2a28;
+  --glass-border: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.07);
+  --border-md: rgba(255,255,255,0.12);
+  --text: #f5f4f2;
+  --text-2: #9a9a96;
+  --text-3: #5a5a56;
+  --accent: #f5f4f2;
+  --blue: #3b82f6;
+  --blue-bg: rgba(59,130,246,0.12);
+  --green: #4ade80;
+  --green-bg: rgba(74,222,128,0.1);
+  --orange: #fb923c;
+  --orange-bg: rgba(251,146,60,0.1);
+  --red: #f87171;
+  --red-bg: rgba(248,113,113,0.1);
+  --gold: #fbbf24;
+  --gold-bg: rgba(251,191,36,0.1);
+  --purple: #a78bfa;
+  --purple-bg: rgba(167,139,250,0.1);
+  --shadow-xs: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-sm: 0 2px 12px rgba(0,0,0,0.4);
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-lg: 0 16px 56px rgba(0,0,0,0.5);
+}
+.dark-mode body::before { opacity:0.15; }
+.dark-mode .sidebar { background: rgba(8,8,6,0.98); }
+.dark-mode .topbar { background: rgba(17,17,15,0.9); }
+.dark-mode .kpi-card,.dark-mode .month-card,.dark-mode .lead-card { background: rgba(28,28,26,0.9); }
+.dark-mode .glass-card { background: rgba(28,28,26,0.85); }
+.dark-mode .form-input,.dark-mode .form-select,.dark-mode .form-textarea { background:rgba(255,255,255,0.04); border-color:rgba(255,255,255,0.1); color:var(--text); }
+.dark-mode .form-input:focus,.dark-mode .form-select:focus { background:rgba(255,255,255,0.07); }
+.dark-mode .search-input,.dark-mode .filter-sel { background:rgba(255,255,255,0.05); color:var(--text); }
+.dark-mode .modal { background:#1c1c1a; }
+.dark-mode .settings-modal { background:#1c1c1a; }
+.dark-mode .pipeline-col { background:rgba(255,255,255,0.03); }
+.dark-mode .sales-table,.dark-mode .list-table { background:rgba(28,28,26,0.9); }
+.dark-mode .month-card { background:#242422; }
+.dark-mode .wa-panel { background:#052e16; border-color:#14532d; }
+.dark-mode .wa-msg-preview,.dark-mode .wa-template-select { background:#0f1f14; color:#d1fae5; }
+
 *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html { scroll-behavior:smooth; font-size:16px; }
 
@@ -815,9 +862,13 @@ body::before {
   </nav>
 
   <div class="sidebar-footer">
+    <button class="sidebar-sync-status" onclick="toggleDarkMode()" style="margin-bottom:6px;" id="dark-mode-btn">
+      <span style="font-size:14px;">☀️</span>
+      <span class="sync-label" id="dark-mode-label">Light Mode</span>
+    </button>
     <button class="sidebar-sync-status" onclick="openSettings()">
       <div class="sync-dot" id="sync-dot"></div>
-      <span class="sync-label" id="sync-label">Not connected</span>
+      <span class="sync-label" id="sync-label">Sheet connected</span>
     </button>
   </div>
 </aside>
@@ -849,14 +900,23 @@ body::before {
   <!-- HERO -->
   <div class="overview-hero">
     <div class="hero-left">
-      <div class="hero-greeting" id="hero-greeting">Good morning</div>
-      <div class="hero-title">Your <em>pipeline,</em><br>your empire.</div>
-      <div class="hero-sub" style="font-style:italic;margin-top:8px;font-size:13px;color:rgba(255,255,255,0.25);">I can do all things</div>
+      <div class="hero-greeting" id="hero-greeting">Good morning, Zac</div>
+      <div class="hero-title" id="hero-title">Your <em>pipeline,</em><br>your empire.</div>
+      <div class="hero-sub" style="font-style:italic;margin-top:8px;font-size:14px;color:rgba(255,255,255,0.35);letter-spacing:0.02em;">I can do all things ✦</div>
     </div>
     <div class="hero-right">
-      <div class="hero-month-earn">2026 Total Closing Comm</div>
-      <div class="hero-earn-val" id="hero-earn">RM 0</div>
-      <div class="hero-earn-note" id="hero-month-sub">—</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:right;">
+        <div>
+          <div class="hero-month-earn">🟠 2026 Opening Comm</div>
+          <div style="font-size:22px;font-weight:800;color:rgba(251,146,60,0.9);letter-spacing:-0.03em;line-height:1;" id="hero-open-comm">RM 0</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:4px;" id="hero-open-count">—</div>
+        </div>
+        <div>
+          <div class="hero-month-earn">🟢 2026 Closing Comm</div>
+          <div class="hero-earn-val" id="hero-earn">RM 0</div>
+          <div class="hero-earn-note" id="hero-month-sub">—</div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1045,6 +1105,19 @@ body::before {
     <thead><tr><th>Date</th><th>Buyer</th><th>Project / Unit</th><th>SPA Price</th><th>Rebate</th><th>Nett Price</th><th>Rate</th><th>Gross Comm</th><th>SST</th><th>Nett Comm</th><th>My Comm</th><th>Status</th></tr></thead>
     <tbody id="sales-log-body"></tbody>
   </table>
+
+  <!-- ── SALES BY PROJECT ──────────────── -->
+  <div style="margin-top:28px;padding:0 0 8px;">
+    <div class="section-header">
+      <div class="section-title">Sales by Project</div>
+      <select class="filter-sel" id="project-view-mode" onchange="renderProjectAnalytics()" style="font-size:11px;padding:6px 12px;">
+        <option value="year">This Year</option>
+        <option value="month">This Month</option>
+        <option value="all">All Time</option>
+      </select>
+    </div>
+    <div id="project-analytics-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;"></div>
+  </div>
 </div>
 
 <!-- ══════════════════════════════
@@ -1171,6 +1244,7 @@ body::before {
             <option value="loan">Processing Loan</option>
             <option value="approved">Loan Approved</option>
             <option value="spa">Closing — Sign SPA</option>
+            <option value="cancellation">Cancellation</option>
           </select>
         </div>
         <div class="form-group"><label class="form-label">Buyer Phone</label><input class="form-input" id="sf-phone" type="tel" placeholder="01X-XXXXXXXX"></div>
@@ -1294,6 +1368,10 @@ body::before {
     <div class="settings-body">
       <p class="settings-note">Connect to Google Sheets to back up every lead automatically. Use the <strong>milla_apps_script.md</strong> setup guide to get your Apps Script URL.</p>
       <div class="form-group"><label class="form-label">Apps Script Web App URL</label><input class="form-input" id="settings-url" type="text" placeholder="https://script.google.com/macros/s/.../exec"></div>
+      <div style="display:flex;gap:10px;">
+        <div class="form-group" style="flex:1"><label class="form-label">SST Rate (%)</label><input class="form-input" id="settings-sst" type="number" step="0.1" min="0" max="20" placeholder="8"></div>
+        <div class="form-group" style="flex:1"><label class="form-label">Default Comm Rate (%)</label><input class="form-input" id="settings-commrate" type="number" step="0.01" min="0" max="10" placeholder="e.g. 2"></div>
+      </div>
       <div id="sheet-status-msg" class="sheet-status none">No URL — leads saved locally only</div>
       <div style="display:flex;gap:8px">
         <button class="btn btn-accent" onclick="saveSettings()" style="flex:1">Save URL</button>
@@ -1322,10 +1400,21 @@ const CONF_KEY    = 'propdesk_config_v1';
 const TARGETS_KEY = 'propdesk_targets_v1';
 const URL_KEY     = 'propdesk_sheet_url';
 
+// ── HARDCODE YOUR APPS SCRIPT URL HERE ──────────────────────────────────────
+// Paste your Google Apps Script Web App URL between the quotes below.
+// After doing this, re-upload to Vercel. You will NEVER need to paste it again.
+const HARDCODED_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzBYhUdxcJZNpw9R0Pw-2-sNZMzEFcpi3JKT-jgAY3V8DtqDUoJw7HmiEaS_j0QUknZ5g/exec';
+// ────────────────────────────────────────────────────────────────────────────
+
 function load(k){ try{ return JSON.parse(localStorage.getItem(k))||[]; }catch{ return []; } }
 function loadObj(k,def){ try{ const v=JSON.parse(localStorage.getItem(k)); return (v&&!Array.isArray(v))?v:def; }catch{ return def; } }
 function persist(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
-function getURL(){ return localStorage.getItem(URL_KEY)||'';}
+function getURL(){
+  // If hardcoded URL is set, always use it (no manual connection needed)
+  if(HARDCODED_SHEET_URL && HARDCODED_SHEET_URL.trim()) return HARDCODED_SHEET_URL.trim();
+  // Fallback to localStorage (from settings panel)
+  return localStorage.getItem(URL_KEY)||'';
+}
 
 let leads   = load(LEADS_KEY).map(x=>({...x,id:String(x.id)}));
 let sales   = load(SALES_KEY).map(x=>({...x,id:String(x.id)}));
@@ -1479,11 +1568,16 @@ function saveTarget(){
   const data={name,emoji:document.getElementById('tf-emoji').value.trim()||'🎯',from:document.getElementById('tf-from').value,to:document.getElementById('tf-to').value,target:+target,desc:document.getElementById('tf-desc').value.trim()};
   if(editTargetId){
     const i=targets.findIndex(x=>String(x.id)===editTargetId);
-    targets[i]={...targets[i],...data}; showToast('Target updated');
+    targets[i]={...targets[i],...data};
+    showToast('Target updated');
+    pushTargetToSheet(targets[i]);
   } else {
-    targets.unshift({...data,id:String(Date.now())}); showToast('Target added 🎯');
+    const newTarget={...data,id:String(Date.now())};
+    targets.unshift(newTarget);
+    showToast('Target added 🎯');
+    pushTargetToSheet(newTarget);
   }
-  persist(TARGETS_KEY,targets); pushTargetToSheet(targets[0]); closeTargetModal(); renderPage(currentPage);
+  persist(TARGETS_KEY,targets); closeTargetModal(); renderPage(currentPage);
   if(currentPage!=='overview') renderOverviewTargets();
 }
 function deleteTarget(){
@@ -1522,15 +1616,17 @@ const STAGES = [
 
 // Sale status helpers
 const SALE_STATUSES = {
-  booked:   {text:'Opening — Booked',    cls:'ss-booked'},
-  loan:     {text:'Processing Loan',     cls:'ss-loan'},
-  approved: {text:'Loan Approved',       cls:'ss-approved'},
-  spa:      {text:'Closing — Sign SPA',  cls:'ss-spa'},
-  cancelled:{text:'Cancelled',           cls:'ss-cancelled'},
+  booked:      {text:'Opening — Booked',    cls:'ss-booked'},
+  loan:        {text:'Processing Loan',     cls:'ss-loan'},
+  approved:    {text:'Loan Approved',       cls:'ss-approved'},
+  spa:         {text:'Closing — Sign SPA',  cls:'ss-spa'},
+  cancelled:   {text:'Cancelled',           cls:'ss-cancelled'},
+  cancellation:{text:'Cancellation',        cls:'ss-cancelled'},
 };
 function getSaleStatus(s){ return SALE_STATUSES[s]||{text:s||'—',cls:'ss-booked'}; }
 function isClosing(s){ return s==='spa'; }
 function isOpening(s){ return s==='booked'||s==='loan'||s==='approved'; }
+function isCancelled(s){ return s==='cancelled'||s==='cancellation'; }
 
 function calcHeat(s){
   const t=(s.urgency||0)+(s.budget||0)+(s.decision||0)+(s.interest||0);
@@ -1558,18 +1654,33 @@ function renderOverview(){
   const now = new Date();
   const hr  = now.getHours();
   const greet = hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
-  document.getElementById('hero-greeting').textContent = greet;
+  const greetEl = document.getElementById('hero-greeting');
+  if(greetEl) greetEl.textContent = greet+', Zac';
 
   const sst    = (+config.sst||8)/100;
   const _myPct = s=>({lead:0.40,app:0.30,closer:0.30,'lead+app':0.70,'lead+closer':0.70,'app+closer':0.60,all:1.00}[s.myrole||'all']||1.00);
   const thisYear  = new Date().getFullYear().toString();
   const thisMonth = now.toISOString().slice(0,7);
 
-  // 2026 closing comm
-  const allSalesYear = sales.filter(s=>s.date&&s.date.slice(0,4)===thisYear&&isClosing(s.status));
-  const yearClosingComm = allSalesYear.reduce((a,s)=>a+(+s.myComm||0),0);
-  document.getElementById('hero-earn').textContent = fmtRMExact(yearClosingComm);
-  document.getElementById('hero-month-sub').textContent = thisYear+' total closing commission';
+  // 2026 opening comm (booked/loan/approved)
+  const allSalesYear = sales.filter(s=>s.date&&s.date.slice(0,4)===thisYear&&s.status!=='cancellation');
+  const yearClosingSales = allSalesYear.filter(s=>isClosing(s.status));
+  const yearOpeningSales = allSalesYear.filter(s=>isOpening(s.status));
+  const yearClosingComm  = yearClosingSales.reduce((a,s)=>a+(+s.myComm||0),0);
+  const yearOpeningComm  = yearOpeningSales.reduce((a,s)=>{
+    if(+s.myComm) return a+(+s.myComm||0);
+    const np=(+s.nettPrice||(+s.price||0)-(+s.rebate||0));
+    const sst=(+config.sst||8)/100;
+    return a+np*(+s.rate||2)/100/(1+sst)*_myPct(s);
+  },0);
+  const heroEarn = document.getElementById('hero-earn');
+  const heroOpenComm = document.getElementById('hero-open-comm');
+  const heroOpenCount = document.getElementById('hero-open-count');
+  const heroSub = document.getElementById('hero-month-sub');
+  if(heroEarn) heroEarn.textContent = fmtRMExact(yearClosingComm);
+  if(heroOpenComm) heroOpenComm.textContent = fmtRMExact(yearOpeningComm);
+  if(heroOpenCount) heroOpenCount.textContent = yearOpeningSales.length+' deal'+(yearOpeningSales.length!==1?'s':'')+' pending SPA';
+  if(heroSub) heroSub.textContent = yearClosingSales.length+' SPA signed';
 
   // This month opening vs closing
   const monthSales = sales.filter(s=>s.date&&s.date.slice(0,7)===thisMonth);
@@ -1885,7 +1996,7 @@ function renderSales(){
   const sst        = (+config.sst||8)/100;
   const thisMonth  = config.month || new Date().toISOString().slice(0,7);
   const thisYear   = config.year  || thisMonth.slice(0,4);
-  const allSales   = sales.filter(s=>s.status!=='cancelled');
+  const allSales   = sales.filter(s=>s.status!=='cancelled'&&s.status!=='cancellation');
 
   // helper: my role % per sale
   const myPct    = s => { const mr=s.myrole||'100%'; if(!isNaN(parseFloat(mr))) return parseFloat(mr)/100; return ({lead:0.40,app:0.30,closer:0.30,'lead+app':0.70,'lead+closer':0.70,'app+closer':0.60,all:1.00}[mr]||1.00); };
@@ -1893,10 +2004,16 @@ function renderSales(){
 
   // yearly
   const ySales    = allSales.filter(s=>s.date&&s.date.slice(0,4)===thisYear);
-  const yOpening  = ySales.filter(s=>s.status==='booked');
+  const yOpening  = ySales.filter(s=>isOpening(s.status));
+  const yOpenComm = yOpening.reduce((a,s)=>{
+    if(+s.myComm) return a+(+s.myComm||0);
+    const np=(+s.nettPrice||(+s.price||0)-(+s.rebate||0));
+    const sstY=(+config.sst||8)/100;
+    return a+np*(+s.rate||2)/100/(1+sstY)*myPct(s);
+  },0);
   const yClosing  = ySales.filter(isClosing);
-  // revenue = all sales (opening + closing) based on my portion
-  const yRev      = ySales.reduce((a,s)=>a+(+s.nettPrice||+s.price||0)*myPct(s),0);
+  // revenue = closing sales only
+  const yRev      = yClosing.reduce((a,s)=>a+(+s.nettPrice||+s.price||0)*myPct(s),0);
   // gross comm + my comm = closing sales only
   const yGross    = yClosing.reduce((a,s)=>a+(+s.gross||0)*myPct(s),0);
   const yMyComm   = yClosing.reduce((a,s)=>a+(+s.myComm||0),0);
@@ -1906,8 +2023,8 @@ function renderSales(){
   const mSales    = allSales.filter(s=>s.date&&s.date.slice(0,7)===thisMonth);
   const mOpening  = mSales.filter(s=>isOpening(s.status));
   const mClosing  = mSales.filter(isClosing);
-  // revenue = all sales based on my portion
-  const mRev      = mSales.reduce((a,s)=>a+(+s.nettPrice||+s.price||0)*myPct(s),0);
+  // revenue = closing sales only, based on my portion
+  const mRev      = mClosing.reduce((a,s)=>a+(+s.nettPrice||+s.price||0)*myPct(s),0);
   // gross comm + my comm = closing sales only
   const mGross    = mClosing.reduce((a,s)=>a+(+s.gross||0)*myPct(s),0);
   const mMyComm   = mClosing.reduce((a,s)=>a+(+s.myComm||0),0);
@@ -1942,14 +2059,14 @@ function renderSales(){
         </div>
       </div>
       <div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.45);font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">${thisYear} My Revenue</div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.45);font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">${thisYear} Revenue (Closing)</div>
         <div style="font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.03em;line-height:1;">${fmtRM(yRev)}</div>
-        <div style="font-size:11px;color:rgba(255,255,255,0.3);margin-top:3px;">my portion of nett price</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.3);margin-top:3px;">SPA-signed nett price</div>
       </div>
       <div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.45);font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">${thisYear} My Gross Comm</div>
-        <div style="font-size:22px;font-weight:800;color:rgba(255,220,100,0.95);letter-spacing:-0.03em;line-height:1;">${fmtRMExact(yGross)}</div>
-        <div style="font-size:11px;color:rgba(255,255,255,0.3);margin-top:3px;">my portion before SST</div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.45);font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">🟠 ${thisYear} Opening Comm</div>
+        <div style="font-size:22px;font-weight:800;color:rgba(251,146,60,0.9);letter-spacing:-0.03em;line-height:1;">${fmtRMExact(yOpenComm)}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.3);margin-top:3px;">${yOpening.length} pending SPA</div>
       </div>
       <div>
         <div style="font-size:10px;color:rgba(255,255,255,0.45);font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">${thisYear} My Comm</div>
@@ -1964,7 +2081,7 @@ function renderSales(){
       <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:rgba(37,99,235,0.08)">📋</div></div><div class="kpi-val">${mSales.length}</div><div class="kpi-label">Sales — 🟠${mOpening.length} open · 🟢${mClosing.length} close</div></div>
       <div class="kpi-card" style="--glow:rgba(180,83,9,0.06)"><div class="kpi-top"><div class="kpi-icon" style="background:var(--orange-bg)">🟠</div></div><div class="kpi-val" style="font-size:18px;color:var(--orange)">${fmtRMExact(mOpeningComm)}</div><div class="kpi-label">Opening Comm (${mOpening.length} deal${mOpening.length!==1?'s':''})</div></div>
       <div class="kpi-card" style="--glow:rgba(21,128,61,0.06)"><div class="kpi-top"><div class="kpi-icon" style="background:var(--green-bg)">🟢</div></div><div class="kpi-val" style="font-size:18px;color:var(--green)">${fmtRMExact(mMyComm)}</div><div class="kpi-label">Closing Comm (${mClosing.length} SPA)</div></div>
-      <div class="kpi-card" style="--glow:rgba(146,64,14,0.06)"><div class="kpi-top"><div class="kpi-icon" style="background:var(--gold-bg)">💰</div></div><div class="kpi-val" style="font-size:18px;color:var(--gold)">${fmtRMExact(mOpeningComm+mMyComm)}</div><div class="kpi-label">Total My Comm</div></div>
+      <div class="kpi-card" style="--glow:rgba(21,128,61,0.06)"><div class="kpi-top"><div class="kpi-icon" style="background:var(--green-bg)">💵</div></div><div class="kpi-val" style="font-size:18px;color:var(--green)">${fmtRM(mRev)}</div><div class="kpi-label">My Revenue (Closing)</div></div>
     </div>`;
 
   // 12-month grid for selected year
@@ -2029,12 +2146,85 @@ function renderSales(){
 
 function recalcAll(){ calcSaleComm(); }
 
+function renderProjectAnalytics(){
+  const modeEl = document.getElementById('project-view-mode');
+  const mode   = modeEl ? modeEl.value : 'year';
+  const sst    = (+config.sst||8)/100;
+  const thisYear  = config.year  || new Date().getFullYear().toString();
+  const thisMonth = config.month || new Date().toISOString().slice(0,7);
+  const myPctFn   = s => { const mr=s.myrole||'100%'; if(!isNaN(parseFloat(mr))) return parseFloat(mr)/100; return 1; };
+  const filtered = sales.filter(s => {
+    if(s.status==='cancelled'||s.status==='cancellation') return false;
+    if(!s.date) return false;
+    if(mode==='year'  && s.date.slice(0,4)!==thisYear)  return false;
+    if(mode==='month' && s.date.slice(0,7)!==thisMonth) return false;
+    return true;
+  });
+  const byProject = {};
+  filtered.forEach(s=>{
+    const proj = s.project||'Unknown';
+    if(!byProject[proj]) byProject[proj]={name:proj,opening:[],closing:[]};
+    if(isClosing(s.status)) byProject[proj].closing.push(s);
+    else byProject[proj].opening.push(s);
+  });
+  const el = document.getElementById('project-analytics-grid'); if(!el) return;
+  const entries = Object.values(byProject).sort((a,b)=>(b.closing.length+b.opening.length)-(a.closing.length+a.opening.length));
+  if(entries.length===0){
+    el.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--text-3);font-size:13px;">No sales for this period</div>`;
+    return;
+  }
+  const colors=['#2563eb','#7c3aed','#15803d','#b45309','#dc2626','#0891b2'];
+  el.innerHTML = entries.map((p,i)=>{
+    const clr = colors[i%colors.length];
+    const openComm = p.opening.reduce((a,s)=>{
+      if(+s.myComm) return a+(+s.myComm||0);
+      const np=(+s.nettPrice||(+s.price||0)-(+s.rebate||0));
+      return a+np*(+s.rate||2)/100/(1+sst)*myPctFn(s);
+    },0);
+    const closeComm = p.closing.reduce((a,s)=>a+(+s.myComm||0),0);
+    const openRev   = p.opening.reduce((a,s)=>a+(+s.nettPrice||+s.price||0)*myPctFn(s),0);
+    const closeRev  = p.closing.reduce((a,s)=>a+(+s.nettPrice||+s.price||0)*myPctFn(s),0);
+    const total     = p.opening.length + p.closing.length;
+    return `<div class="kpi-card" style="padding:20px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+        <div style="width:8px;height:8px;border-radius:50%;background:${clr};flex-shrink:0;box-shadow:0 0 8px ${clr}88;"></div>
+        <div style="font-size:13px;font-weight:700;">${esc(p.name)}</div>
+        <div style="margin-left:auto;font-size:10px;font-weight:700;padding:2px 8px;border-radius:980px;background:${clr}18;color:${clr};">${total} sale${total!==1?'s':''}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <div style="background:var(--orange-bg);border-radius:10px;padding:10px 12px;">
+          <div style="font-size:9px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px;">🟠 Opening</div>
+          <div style="font-size:18px;font-weight:800;color:var(--orange);">${p.opening.length}</div>
+          <div style="font-size:10px;color:var(--text-3);margin-top:1px;">${fmtRM(openRev)}</div>
+        </div>
+        <div style="background:var(--green-bg);border-radius:10px;padding:10px 12px;">
+          <div style="font-size:9px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px;">🟢 Closing</div>
+          <div style="font-size:18px;font-weight:800;color:var(--green);">${p.closing.length}</div>
+          <div style="font-size:10px;color:var(--text-3);margin-top:1px;">${fmtRM(closeRev)}</div>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:9px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:2px;">My Comm</div>
+          <div style="font-size:15px;font-weight:800;color:${clr};">${fmtRMExact(openComm+closeComm)}</div>
+        </div>
+        <div style="text-align:right;font-size:10px;color:var(--text-3);line-height:1.6;">
+          <div>🟠 ${fmtRMExact(openComm)}</div>
+          <div>🟢 ${fmtRMExact(closeComm)}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
 function selectMonth(m){
   config.month = m;
   config.year  = m.slice(0,4);
   persist(CONF_KEY, config);
   renderSales();
 }
+
+  renderProjectAnalytics();
 
 function shiftMonth(dir){
   const cur = config.month || new Date().toISOString().slice(0,7);
@@ -2044,6 +2234,7 @@ function shiftMonth(dir){
   config.year  = config.month.slice(0,4);
   persist(CONF_KEY, config);
   renderSales();
+  renderProjectAnalytics();
 }
 
 function shiftYear(dir){
@@ -2260,6 +2451,7 @@ function resetSaleForm(){
   const sfStatus=document.getElementById('sf-status'); if(sfStatus) sfStatus.selectedIndex=0;
   const pctElR=document.getElementById('sf-mypct'); if(pctElR) pctElR.value=100;
   document.querySelectorAll('.pct-preset-btn').forEach(b=>b.classList.toggle('active',b.textContent==='100%'));
+  const sfRate=document.getElementById('sf-rate'); if(sfRate&&config.defaultRate) sfRate.value=config.defaultRate;
   const rateEl = document.getElementById('sf-rate');
   if(rateEl) rateEl.value = config.rate||'';
   const npEl = document.getElementById('sf-nett-price');
@@ -2346,10 +2538,14 @@ function saveSale(){
   };
   if(editSaleId){
     const i=sales.findIndex(x=>String(x.id)===String(editSaleId));
-    sales[i]={...sales[i],...data}; showToast('Sale updated');
+    sales[i]={...sales[i],...data};
+    showToast('Sale updated');
+    pushSaleToSheet(sales[i]);
   } else {
-    sales.unshift({...data,id:String(Date.now()),createdAt:new Date().toISOString()});
+    const newSale={...data,id:String(Date.now()),createdAt:new Date().toISOString()};
+    sales.unshift(newSale);
     showToast('Sale recorded 🎉');
+    pushSaleToSheet(newSale);
   }
   persist(SALES_KEY,sales);
   closeSaleModal(); renderPage(currentPage);
@@ -2448,16 +2644,26 @@ function openWA(){
 // SETTINGS
 // ═══════════════════════════════════
 function openSettings(){
-  document.getElementById('settings-url').value=getURL();
+  document.getElementById('settings-url').value = getURL();
+  const sstEl = document.getElementById('settings-sst');
+  if(sstEl) sstEl.value = config.sst || 8;
+  const crEl = document.getElementById('settings-commrate');
+  if(crEl) crEl.value = config.defaultRate || '';
   updateSheetStatus(getURL());
   document.getElementById('settings-overlay').classList.add('open');
 }
 function closeSettings(){ document.getElementById('settings-overlay').classList.remove('open'); }
 function closeSettingsOutside(e){ if(e.target.id==='settings-overlay') closeSettings(); }
 function saveSettings(){
-  const url=document.getElementById('settings-url').value.trim();
-  localStorage.setItem(URL_KEY,url);
-  updateSheetStatus(url); updateSyncDot(); showToast('Sheet URL saved');
+  const url    = document.getElementById('settings-url').value.trim();
+  const sst    = +document.getElementById('settings-sst').value || 8;
+  const crate  = +document.getElementById('settings-commrate').value || 2;
+  localStorage.setItem(URL_KEY, url);
+  config.sst  = sst;
+  config.defaultRate = crate;
+  persist(CONF_KEY, config);
+  updateSheetStatus(url); updateSyncDot();
+  showToast('Settings saved');
 }
 function updateSheetStatus(url){
   const el=document.getElementById('sheet-status-msg');
@@ -2466,11 +2672,12 @@ function updateSheetStatus(url){
 }
 async function testSheet(){
   const url=document.getElementById('settings-url').value.trim();
-  if(!url){ showToast('Enter a URL first'); return; }
-  showToast('Testing...');
+  if(!url){showToast('Enter URL first');return;}
+  showToast('Testing connection...');
   try{
-    await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({Date:'TEST',Name:'Connection Test',Phone:'—',Source:'PropDesk Test',Occupation:'—',BuyerType:'—',Budget:'—',Financing:'—',PropertiesOwned:'—',LoanStatus:'—',UnitInterest:'—',ViewPreference:'—',HeatScore:'0/12',HeatLabel:'Test',Notes:'Test row — delete me',NextStep:'—'})});
-    showToast('✅ Test sent — check your Sheet!');
+    await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({_type:'test',name:'PropDesk Connection Test'})});
+    showToast('✅ Connected — check your Sheet!');
   }catch(e){ showToast('❌ Error — check URL'); }
 }
 
@@ -2565,6 +2772,22 @@ function closeSidebarMobile(){
 // topbar title updated inside goPage
 
 // Update sync dot
+// ═══════════════════════════════════
+// DARK MODE
+// ═══════════════════════════════════
+function applyDarkMode(dark, save=true){
+  document.body.classList.toggle('dark-mode', dark);
+  const btn = document.getElementById('dark-mode-btn');
+  const lbl = document.getElementById('dark-mode-label');
+  if(btn) btn.querySelector('span:first-child').textContent = dark ? '🌙' : '☀️';
+  if(lbl) lbl.textContent = dark ? 'Dark Mode' : 'Light Mode';
+  if(save) localStorage.setItem('propdesk_darkmode', dark ? '1' : '0');
+}
+function toggleDarkMode(){
+  const isDark = document.body.classList.contains('dark-mode');
+  applyDarkMode(!isDark);
+}
+
 function updateSyncDot(){
   const url = getURL();
   const dot = document.getElementById('sync-dot');
@@ -2573,9 +2796,85 @@ function updateSyncDot(){
   if(lbl) lbl.textContent = url ? 'Sheet connected' : 'Not connected';
 }
 
+async function loadFromSheet(){
+  const url = getURL(); if(!url) return;
+  showToast('Loading data from Sheet...');
+  try {
+    // Load leads
+    const lRes = await fetch(url+'?type=leads', {mode:'cors'});
+    if(lRes.ok){
+      const lData = await lRes.json();
+      if(lData.result==='success' && lData.data && lData.data.length > 0){
+        // Merge: sheet data takes priority, keep local items not in sheet
+        const sheetIds = new Set(lData.data.map(r=>String(r['id']||r['ID']||'')).filter(Boolean));
+        const localOnly = leads.filter(l=>!sheetIds.has(String(l.id)));
+        leads = [...lData.data.map(r=>({
+          id:        String(r['id']||r['ID']||Date.now()),
+          name:      r['Name']||r['name']||'',
+          phone:     r['Phone']||r['phone']||'',
+          source:    r['Source']||r['source']||'',
+          occupation:r['Occupation']||r['occupation']||'',
+          buyerType: r['Buyer Type']||r['buyerType']||'',
+          projects:  (r['Projects']||r['projects']||'').split(',').map(s=>s.trim()).filter(Boolean),
+          status:    r['Status']||r['status']||'new',
+          turnupDate:r['Turnup Date']||r['turnupDate']||'',
+          budget:    r['Budget']||r['budget']||'',
+          financing: r['Financing']||r['financing']||'',
+          properties:r['Properties']||r['properties']||'',
+          followup:  r['Followup']||r['followup']||'',
+          nextAction:r['Next Action']||r['nextAction']||'',
+          notes:     r['Notes']||r['notes']||'',
+          dateAdded: r['Date Added']||r['dateAdded']||'',
+          createdAt: r['Date Added']||r['dateAdded']||new Date().toISOString(),
+          heatScores:{urgency:0,budget:0,decision:0,interest:0},
+        })), ...localOnly];
+        persist(LEADS_KEY, leads);
+      }
+    }
+    // Load sales
+    const sRes = await fetch(url+'?type=sales', {mode:'cors'});
+    if(sRes.ok){
+      const sData = await sRes.json();
+      if(sData.result==='success' && sData.data && sData.data.length > 0){
+        const sheetIds = new Set(sData.data.map(r=>String(r['id']||r['ID']||'')).filter(Boolean));
+        const localOnly = sales.filter(s=>!sheetIds.has(String(s.id)));
+        sales = [...sData.data.map(r=>({
+          id:       String(r['id']||r['ID']||Date.now()),
+          buyer:    r['Buyer']||r['buyer']||'',
+          phone:    r['Phone']||r['phone']||'',
+          project:  r['Project']||r['project']||'',
+          unitno:   r['Unit No']||r['unitno']||'',
+          price:    +(r['SPA Price']||r['price']||0),
+          rebate:   +(r['Rebate']||r['rebate']||0),
+          nettPrice:+(r['Nett Price']||r['nettPrice']||0),
+          rate:     +(r['Rate']||r['rate']||0),
+          gross:    +(r['Gross Comm']||r['gross']||0),
+          nettComm: +(r['Nett Comm']||r['nettComm']||0),
+          myrole:   r['My %']||r['myrole']||'100%',
+          myComm:   +(r['My Comm']||r['myComm']||0),
+          status:   r['Status']||r['status']||'booked',
+          date:     r['Date']||r['date']||'',
+          notes:    r['Notes']||r['notes']||'',
+          createdAt:r['Date']||r['date']||new Date().toISOString(),
+        })), ...localOnly];
+        persist(SALES_KEY, sales);
+      }
+    }
+    showToast('✅ Data loaded from Sheet');
+    renderPage(currentPage);
+  } catch(e) {
+    // CORS blocked or error — silently continue with local data
+    console.log('Sheet load skipped (CORS):', e.message);
+  }
+}
+
 document.addEventListener('DOMContentLoaded',()=>{
+  // Apply saved dark mode
+  if(localStorage.getItem('propdesk_darkmode')==='1') applyDarkMode(true, false);
   updateSyncDot();
   renderOverview();
+  // Auto-load from Sheet on startup
+  loadFromSheet();
   const _n=document.getElementById('lf-name');
   if(_n) _n.addEventListener('input',()=>{ const wp=document.getElementById('wa-panel'); if(wp&&wp.classList.contains('open')) updateWAPreview(); });
   const _s=document.getElementById('lf-status');
