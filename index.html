@@ -97,7 +97,53 @@
 .dark-mode .sales-table,.dark-mode .list-table { background:rgba(28,28,26,0.9); }
 .dark-mode .month-card { background:#242422; }
 .dark-mode .wa-panel { background:#052e16; border-color:#14532d; }
+.p-onfire { background:#fff1f2;color:#be123c; }
+.dark-mode .p-onfire { background:rgba(190,18,60,0.15);color:#fb7185; }
+.p-hot   { background:#fef2f2;color:#dc2626; }
+.p-warm  { background:#fff7ed;color:#ea580c; }
+.p-cold  { background:#eff6ff;color:#2563eb; }
+.dark-mode .p-hot  { background:rgba(220,38,38,0.15);color:#f87171; }
+.dark-mode .p-warm { background:rgba(234,88,12,0.15);color:#fb923c; }
+.dark-mode .p-cold { background:rgba(37,99,235,0.15);color:#60a5fa; }
 .dark-mode .wa-msg-preview,.dark-mode .wa-template-select { background:#0f1f14; color:#d1fae5; }
+
+/* Dark mode buttons */
+.dark-mode .btn-secondary {
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.75);
+  border-color: rgba(255,255,255,0.12);
+}
+.dark-mode .btn-secondary:hover {
+  background: rgba(255,255,255,0.14);
+  color: #fff;
+  border-color: rgba(255,255,255,0.2);
+  box-shadow: none;
+}
+.dark-mode .btn-primary {
+  background: #2563eb;
+  color: #fff;
+}
+.dark-mode .btn-primary:hover {
+  background: #1d4ed8;
+}
+.dark-mode .btn-ghost {
+  color: #60a5fa;
+}
+.dark-mode .btn-ghost:hover {
+  background: rgba(96,165,250,0.1);
+}
+.dark-mode .filter-sel {
+  background: rgba(255,255,255,0.07);
+  color: rgba(255,255,255,0.7);
+  border-color: rgba(255,255,255,0.1);
+}
+.dark-mode .view-toggle {
+  background: rgba(255,255,255,0.05);
+}
+.dark-mode .view-btn.active {
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+}
 
 *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html { scroll-behavior:smooth; font-size:16px; }
@@ -822,6 +868,30 @@ body::before {
   .kpi-grid { grid-template-columns: 1fr; }
   .month-grid { grid-template-columns: 1fr; }
 }
+
+/* ── FOLLOW-UP MODULE ── */
+.fu-card { background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:16px 18px;transition:box-shadow 0.2s;cursor:pointer;margin-bottom:10px; }
+.fu-card:hover { box-shadow:var(--shadow-sm); }
+.fu-card.overdue-7  { border-left:3px solid #f97316; }
+.fu-card.overdue-14 { border-left:3px solid #ef4444; }
+.fu-card.overdue-30 { border-left:3px solid #991b1b; }
+.fu-card.due-today  { border-left:3px solid #2563eb; }
+.priority-pill { display:inline-block;padding:2px 10px;border-radius:980px;font-size:10px;font-weight:700;letter-spacing:0.05em; }
+.p-hot  { background:#fef2f2;color:#dc2626; }
+.p-warm { background:#fff7ed;color:#ea580c; }
+.p-cold { background:#eff6ff;color:#2563eb; }
+.dark-mode .p-hot  { background:rgba(220,38,38,0.15);color:#f87171; }
+.dark-mode .p-warm { background:rgba(234,88,12,0.15);color:#fb923c; }
+.dark-mode .p-cold { background:rgba(37,99,235,0.15);color:#60a5fa; }
+.fu-status-pill { display:inline-block;padding:2px 10px;border-radius:980px;font-size:10px;font-weight:600; }
+.fu-tab { padding:8px 16px;border-radius:980px;border:1.5px solid var(--border);background:transparent;font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;color:var(--text-2);transition:all 0.18s; }
+.fu-tab.active { background:var(--blue);color:#fff;border-color:var(--blue); }
+.cal-grid { display:grid;grid-template-columns:repeat(7,1fr);gap:6px; }
+.cal-day { min-height:80px;border-radius:10px;border:1.5px solid var(--border);padding:6px 8px;background:var(--surface); }
+.cal-day.today { border-color:var(--blue);background:var(--blue-bg); }
+.cal-day.has-leads { border-color:var(--orange); }
+.cal-dot { width:6px;height:6px;border-radius:50%;display:inline-block;margin:1px; }
+.ai-msg-box { background:linear-gradient(140deg,rgba(37,99,235,0.06),rgba(124,58,237,0.06));border:1.5px solid rgba(37,99,235,0.15);border-radius:var(--r-lg);padding:16px 18px;font-size:13px;line-height:1.7;color:var(--text);white-space:pre-wrap; }
 </style>
 </head>
 <body>
@@ -854,10 +924,16 @@ body::before {
     <button class="nav-item" onclick="goPage('leads');closeSidebarMobile()">
       <span class="nav-item-icon">◈</span> Leads
     </button>
+    <button class="nav-item" onclick="goPage('followup');closeSidebarMobile()" id="nav-followup">
+      <span class="nav-item-icon">🔔</span> Follow-up <span id="followup-badge" style="display:none;background:#ef4444;color:#fff;border-radius:980px;font-size:9px;font-weight:700;padding:1px 6px;margin-left:4px;"></span>
+    </button>
 
     <div class="sidebar-section-label">Finance</div>
     <button class="nav-item" onclick="goPage('sales');closeSidebarMobile()">
       <span class="nav-item-icon">◆</span> Sales & Commission
+    </button>
+    <button class="nav-item" onclick="goPage('allsales');closeSidebarMobile()">
+      <span class="nav-item-icon">◈</span> All Records
     </button>
   </nav>
 
@@ -926,7 +1002,7 @@ body::before {
   <!-- OPENING / CLOSING COMM THIS MONTH -->
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px;">
     <div class="kpi-card" style="--glow:rgba(180,83,9,0.07)">
-      <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--orange);margin-bottom:8px;">🟠 Opening Comm This Month</div>
+      <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--orange);margin-bottom:8px;">🟠 Opening Comm This Month <span style='font-size:8px;font-weight:400;opacity:0.7;'>(all deals)</span></div>
       <div style="font-size:26px;font-weight:800;letter-spacing:-0.04em;color:var(--orange);" id="ov-open-comm">RM 0.00</div>
       <div style="font-size:11px;color:var(--text-3);margin-top:4px;" id="ov-open-count">0 deals booked — pending SPA</div>
     </div>
@@ -1125,6 +1201,132 @@ body::before {
 </div>
 
 <!-- ══════════════════════════════
+     PAGE: ALL SALES RECORDS
+══════════════════════════════ -->
+<div class="page" id="page-allsales">
+
+  <!-- Summary banner -->
+  <div id="allsales-banner" style="margin-bottom:20px;"></div>
+
+  <!-- Filter toolbar -->
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap;">
+    <div class="search-wrap" style="max-width:260px;">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="5.5" cy="5.5" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="M9 9L13 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <input class="search-input" id="allsales-search" type="text" placeholder="Search buyer, project..." oninput="renderAllSales()">
+    </div>
+    <select class="filter-sel" id="allsales-status" onchange="renderAllSales()">
+      <option value="">All Status</option>
+      <option value="booked">Opening — Booked</option>
+      <option value="loan">Processing Loan</option>
+      <option value="approved">Loan Approved</option>
+      <option value="spa">Closing — Sign SPA</option>
+      <option value="cancellation">Cancellation</option>
+    </select>
+    <select class="filter-sel" id="allsales-project" onchange="renderAllSales()">
+      <option value="">All Projects</option>
+    </select>
+    <select class="filter-sel" id="allsales-year" onchange="renderAllSales()">
+      <option value="">All Years</option>
+    </select>
+    <select class="filter-sel" id="allsales-sort" onchange="renderAllSales()">
+      <option value="date-desc">Newest First</option>
+      <option value="date-asc">Oldest First</option>
+      <option value="comm-desc">Highest Comm</option>
+      <option value="price-desc">Highest Price</option>
+    </select>
+    <div style="margin-left:auto;">
+      <button class="btn btn-primary btn-sm" onclick="openSaleModal()">+ Record Sale</button>
+    </div>
+  </div>
+
+  <!-- All-time KPI cards -->
+  <div id="allsales-kpis" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;"></div>
+
+  <!-- Full records table -->
+  <div class="kpi-card" style="padding:0;overflow:hidden;margin-bottom:20px;">
+    <table class="sales-table" style="box-shadow:none;border-radius:0;border:none;">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Buyer</th>
+          <th>Project / Unit</th>
+          <th>SPA Price</th>
+          <th>Nett Price</th>
+          <th>Rate</th>
+          <th>Nett Comm</th>
+          <th>My %</th>
+          <th>My Comm</th>
+          <th>Type</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="allsales-body"></tbody>
+    </table>
+    <div id="allsales-totals" style="padding:14px 18px;background:rgba(0,0,0,0.025);border-top:1px solid var(--border);display:flex;gap:24px;flex-wrap:wrap;align-items:center;"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     PAGE: FOLLOW-UP CENTER
+══════════════════════════════ -->
+<div class="page" id="page-followup">
+  <div id="fu-kpis" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;"></div>
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap;">
+    <button class="fu-tab active" id="fu-tab-today"    onclick="setFuTab('today')">📋 Today</button>
+    <button class="fu-tab"        id="fu-tab-overdue"  onclick="setFuTab('overdue')">⚠️ Overdue</button>
+    <button class="fu-tab"        id="fu-tab-upcoming" onclick="setFuTab('upcoming')">📅 Upcoming</button>
+    <button class="fu-tab"        id="fu-tab-calendar" onclick="setFuTab('calendar')">🗓 Calendar</button>
+    <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;">
+      <select class="filter-sel" id="fu-filter-priority" onchange="renderFollowup()" style="font-size:11px;">
+        <option value="">All Priority</option>
+        <option value="onfire">🔥 On Fire</option>
+        <option value="hot">♨️ Hot</option>
+        <option value="warm">🌤 Warm</option>
+        <option value="cold">❄️ Cold</option>
+      </select>
+      <select class="filter-sel" id="fu-filter-status" onchange="renderFollowup()" style="font-size:11px;">
+        <option value="">All Status</option>
+        <option value="new">New Lead</option>
+        <option value="contacted">Contacted</option>
+        <option value="appointment">Made Appointment</option>
+        <option value="turnup">Turned Up</option>
+        <option value="booked">Booked</option>
+        <option value="signing">Arrange for Signing</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+  </div>
+  <div id="fu-content"></div>
+</div>
+
+<!-- AI Follow-up Assistant Modal -->
+<div class="overlay" id="ai-followup-overlay" onclick="if(event.target.id==='ai-followup-overlay')closeAIModal()">
+  <div class="modal" style="max-width:540px;">
+    <div class="modal-header">
+      <div class="modal-title">🤖 AI Follow-up Message</div>
+      <button class="modal-close" onclick="closeAIModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="ai-lead-info" style="padding:12px 14px;background:rgba(0,0,0,0.04);border-radius:12px;margin-bottom:14px;font-size:13px;line-height:1.6;"></div>
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+        <button class="fu-tab active" id="ai-tone-professional" onclick="setAITone('professional')">💼 Professional</button>
+        <button class="fu-tab" id="ai-tone-friendly" onclick="setAITone('friendly')">😊 Friendly</button>
+        <button class="fu-tab" id="ai-tone-urgent" onclick="setAITone('urgent')">⚡ Urgent</button>
+        <button class="fu-tab" id="ai-tone-bm" onclick="setAITone('bm')">🇲🇾 Bahasa</button>
+      </div>
+      <div id="ai-loading" style="display:none;padding:24px;text-align:center;color:var(--text-3);font-size:13px;">✨ Generating message...</div>
+      <div class="ai-msg-box" id="ai-msg-box" style="display:none;min-height:80px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeAIModal()">Close</button>
+      <button class="btn btn-secondary" onclick="generateAIMessage()">🔄 Regenerate</button>
+      <button class="btn btn-primary" onclick="copyAIMsg()">📋 Copy</button>
+      <button class="btn btn-accent" onclick="openWAFromAI()">💬 WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
      LEAD MODAL
 ══════════════════════════════ -->
 <div class="overlay" id="lead-overlay" onclick="closeLeadOutside(event)">
@@ -1256,13 +1458,34 @@ body::before {
 
       <div class="form-section">Pricing</div>
       <div class="form-grid-2">
-        <div class="form-group"><label class="form-label">SPA Price (RM) *</label><input class="form-input" id="sf-price" type="number" placeholder="e.g. 582000" oninput="calcSaleComm()"></div>
-        <div class="form-group"><label class="form-label">Rebate (RM)</label><input class="form-input" id="sf-rebate" type="number" placeholder="e.g. 10000" oninput="calcSaleComm()"></div>
-        <div class="form-group">
-          <label class="form-label">Nett Price (RM)</label>
-          <input class="form-input" id="sf-nett-price" type="text" readonly style="background:var(--surface3);color:var(--text2);font-weight:600;">
-        </div>
+        <div class="form-group"><label class="form-label">SPA Price (RM) *</label><input class="form-input" id="sf-price" type="number" placeholder="e.g. 500000" oninput="calcSaleComm()"></div>
         <div class="form-group"><label class="form-label">Comm Rate (%)</label><input class="form-input" id="sf-rate" type="number" step="0.01" min="0" max="10" placeholder="e.g. 2" oninput="calcSaleComm()"></div>
+      </div>
+
+      <!-- Stacked discounts -->
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <label class="form-label">Discounts / Rebates (stacked, applied in order)</label>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="addDiscountRow()" style="font-size:11px;padding:4px 10px;">+ Add</button>
+        </div>
+        <div id="discount-rows"></div>
+        <!-- Rebate summary -->
+        <div id="rebate-summary" style="display:none;margin-top:8px;padding:10px 14px;background:rgba(0,0,0,0.03);border-radius:10px;border:1px solid var(--border);font-size:12px;color:var(--text-2);"></div>
+      </div>
+
+      <!-- Nett Price — editable override -->
+      <div class="form-grid-2" style="margin-bottom:4px;">
+        <div class="form-group">
+          <label class="form-label" style="display:flex;align-items:center;gap:6px;">
+            Nett Price (RM)
+            <span style="font-size:9px;font-weight:600;padding:2px 7px;border-radius:980px;background:var(--blue-bg);color:var(--blue);">auto-calc · editable</span>
+          </label>
+          <input class="form-input" id="sf-nett-price" type="number" placeholder="Auto from discounts, or type manually" oninput="onNettPriceEdit()" style="font-weight:700;">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total Rebate (RM)</label>
+          <input class="form-input" id="sf-rebate" type="number" readonly style="background:rgba(0,0,0,0.03);color:var(--text-2);font-weight:600;" placeholder="Calculated">
+        </div>
       </div>
 
       <div class="form-section">Commission Breakdown</div>
@@ -1311,7 +1534,7 @@ body::before {
             <button type="button" class="pct-preset-btn" onclick="setPctPreset(20)">20%</button>
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
-            <input type="number" class="form-input" id="sf-mypct" min="1" max="100" step="1" placeholder="%" value="100" oninput="calcSaleComm()" style="width:70px;padding:6px 10px;font-size:13px;font-weight:700;text-align:center;">
+            <input type="number" class="form-input" id="sf-mypct" min="0" max="100" step="0.5" placeholder="%" value="100" oninput="calcSaleComm()" style="width:70px;padding:6px 10px;font-size:13px;font-weight:700;text-align:center;">
             <span style="font-size:12px;color:var(--text-3);">% of nett comm</span>
           </div>
           <div style="font-size:18px;font-weight:800;color:var(--blue);margin-top:8px;" id="cp-mine">RM 0.00</div>
@@ -1391,7 +1614,7 @@ body::before {
       <div id="sheet-debug-output" style="font-size:11px;color:var(--text-2);padding:8px 10px;background:rgba(0,0,0,0.03);border-radius:10px;white-space:pre-wrap;display:none;"></div>
       <div style="border-top:1px solid var(--border);padding-top:14px;display:flex;gap:8px">
         <button class="btn btn-secondary" onclick="exportCSV()" style="flex:1">Export CSV</button>
-        <button class="btn btn-danger" onclick="clearAll()">Clear All Data</button>
+        <button class="btn btn-danger" onclick="clearLocalCache()">Clear Cache</button>
       </div>
     </div>
   </div>
@@ -1412,7 +1635,7 @@ const URL_KEY     = 'propdesk_sheet_url';
 // ── HARDCODE YOUR APPS SCRIPT URL HERE ──────────────────────────────────────
 // Paste your Google Apps Script Web App URL between the quotes below.
 // After doing this, re-upload to Vercel. You will NEVER need to paste it again.
-const HARDCODED_SHEET_URL = 'https://script.google.com/macros/s/AKfycbx5kmxzfg6ZKe3LzK0ONsldCqeNe1GSysYbVy04r1JN17TmR1yEb1KIhQTmT1Y77yVthg/exec;
+const HARDCODED_SHEET_URL = 'https://script.google.com/macros/s/AKfycbx_Hz_94yNzecFbj9QKcdkgKUVtQ8VZDYsYqIVl5mZUMWwCOJ4tmsispakqh7FnK8T0GA/exec';
 // ────────────────────────────────────────────────────────────────────────────
 
 function load(k){ try{ return JSON.parse(localStorage.getItem(k))||[]; }catch{ return []; } }
@@ -1444,8 +1667,8 @@ if(targets.length===0){
 // ═══════════════════════════════════
 let currentPage = 'overview';
 
-const PAGE_TITLES={overview:'Overview',leads:'Leads',sales:'Sales & Commission',targets:'Targets'};
-const PAGE_CTAS={sales:'+ Record Sale',targets:'+ New Target'};
+const PAGE_TITLES={overview:'Overview',leads:'Leads',sales:'Sales & Commission',targets:'Targets',allsales:'All Sales Records',followup:'Follow-up Center'};
+const PAGE_CTAS={sales:'+ Record Sale',targets:'+ New Target',allsales:'+ Record Sale',followup:'+ Add Lead'};
 
 function goPage(p){
   currentPage=p;
@@ -1472,10 +1695,12 @@ function navCTA(){
 }
 
 function renderPage(p){
-  if(p==='overview') renderOverview();
-  else if(p==='leads') renderLeads();
-  else if(p==='sales') renderSales();
-  else if(p==='targets') renderTargetsPage();
+  if(p==='overview')  renderOverview();
+  else if(p==='leads')    renderLeads();
+  else if(p==='sales')    renderSales();
+  else if(p==='targets')  renderTargetsPage();
+  else if(p==='allsales') renderAllSales();
+  else if(p==='followup')  renderFollowup();
 }
 
 // ═══════════════════════════════════
@@ -1483,11 +1708,20 @@ function renderPage(p){
 // ═══════════════════════════════════
 function calcTargetEarned(t){
   const sst=(+config.sst||8)/100;
-  const myPct=s=>(!isNaN(parseFloat(s.myrole||''))?parseFloat(s.myrole)/100:({lead:0.40,app:0.30,closer:0.30,'lead+app':0.70,'lead+closer':0.70,'app+closer':0.60,all:1.00}[s.myrole||'all']||1.00));
+  const myPct=s=>{
+    const mr=String(s.myrole||'100%');
+    const n=parseFloat(mr);
+    if(!isNaN(n)){
+      // If stored as decimal (0.5) convert to fraction; if stored as % (50) divide by 100
+      return n>1 ? n/100 : n;
+    }
+    return ({lead:0.40,app:0.30,closer:0.30,'lead+app':0.70,'lead+closer':0.70,'app+closer':0.60,all:1.00}[mr]||1.00);
+  };
   return sales.filter(s=>{
     if(!isClosing(s.status)||!s.date) return false;
-    if(t.from && s.date < t.from) return false;
-    if(t.to   && s.date > t.to)   return false;
+    const nd=normSaleDate(s.date);
+    if(t.from && nd < t.from) return false;
+    if(t.to   && nd > t.to)   return false;
     return true;
   }).reduce((a,s)=>a+(+s.myComm||0),0);
 }
@@ -1633,7 +1867,7 @@ const SALE_STATUSES = {
   cancellation:{text:'Cancellation',        cls:'ss-cancelled'},
 };
 function getSaleStatus(s){ return SALE_STATUSES[s]||{text:s||'—',cls:'ss-booked'}; }
-function isClosing(s){ return s==='spa'; }
+function isClosing(s){ return s==='spa'||s==='completed'; }
 function isOpening(s){ return s==='booked'||s==='loan'||s==='approved'; }
 function isCancelled(s){ return s==='cancelled'||s==='cancellation'; }
 
@@ -1667,42 +1901,34 @@ function renderOverview(){
   if(greetEl) greetEl.textContent = greet+', Zac';
 
   const sst    = (+config.sst||8)/100;
-  const _myPct = s=>({lead:0.40,app:0.30,closer:0.30,'lead+app':0.70,'lead+closer':0.70,'app+closer':0.60,all:1.00}[s.myrole||'all']||1.00);
+  const _myPct = s=>{const mr=String(s.myrole||'100%');const n=parseFloat(mr);if(!isNaN(n))return n>1?n/100:n;return({lead:0.40,app:0.30,closer:0.30,'lead+app':0.70,'lead+closer':0.70,'app+closer':0.60,all:1.00}[mr]||1.00);};
   const thisYear  = new Date().getFullYear().toString();
   const thisMonth = now.toISOString().slice(0,7);
 
   // 2026 opening comm (booked/loan/approved)
-  const allSalesYear = sales.filter(s=>s.date&&s.date.slice(0,4)===thisYear&&!isCancelled(s.status));
+  const allSalesYear = sales.map(cleanSale).filter(s=>s.date.startsWith(thisYear)); // includes cancellations
   const yearClosingSales = allSalesYear.filter(s=>isClosing(s.status));
   const yearOpeningSales = allSalesYear.filter(s=>isOpening(s.status));
-  const yearClosingComm  = yearClosingSales.reduce((a,s)=>a+(+s.myComm||0),0);
-  const yearOpeningComm  = yearOpeningSales.reduce((a,s)=>{
-    if(+s.myComm) return a+(+s.myComm||0);
-    const np=(+s.nettPrice||(+s.price||0)-(+s.rebate||0));
-    const sst=(+config.sst||8)/100;
-    return a+np*(+s.rate||2)/100/(1+sst)*_myPct(s);
-  },0);
+  const yearClosingComm = yearClosingSales.reduce((a,s)=>a+getMyComm(s,sst),0);
+  // Opening comm = ALL deals ever booked this year including cancellations
+  const yearAllSales    = allSalesYear; // no filter
+  const yearOpeningComm = yearAllSales.reduce((a,s)=>a+getMyComm(s,sst),0);
   const heroEarn = document.getElementById('hero-earn');
   const heroOpenComm = document.getElementById('hero-open-comm');
   const heroOpenCount = document.getElementById('hero-open-count');
   const heroSub = document.getElementById('hero-month-sub');
   if(heroEarn) heroEarn.textContent = fmtRMExact(yearClosingComm);
   if(heroOpenComm) heroOpenComm.textContent = fmtRMExact(yearOpeningComm);
-  if(heroOpenCount) heroOpenCount.textContent = yearOpeningSales.length+' deal'+(yearOpeningSales.length!==1?'s':'')+' pending SPA';
-  if(heroSub) heroSub.textContent = yearClosingSales.length+' SPA signed';
+  if(heroOpenCount) heroOpenCount.textContent = yearAllSales.length+' deals booked';
+  if(heroSub) heroSub.textContent = yearAllSales.filter(s=>!isCancelled(s.status)).length+' opened · '+yearClosingSales.length+' closed';
 
   // This month opening vs closing
-  const monthSales = sales.filter(s=>s.date&&s.date.slice(0,7)===thisMonth&&!isCancelled(s.status));
+  const monthSales = sales.filter(s=>s.date&&normSaleDate(s.date).slice(0,7)===thisMonth&&!isCancelled(s.status));
   const mOpen = monthSales.filter(s=>isOpening(s.status));
   const mClos = monthSales.filter(s=>isClosing(s.status));
-  const mOpenComm = mOpen.reduce((a,s)=>{
-    if(+s.myComm) return a+(+s.myComm||0);
-    const nettPr=(+s.price||0)-(+s.rebate||0);
-    const sst=(+config.sst||8)/100;
-    const gross=nettPr*(+s.rate||2)/100;
-    const nett=gross/(1+sst);
-    return a+nett*_myPct(s);
-  },0);
+  // Opening comm this month = ALL deals booked including cancellations
+  const mAllDeals = monthSales; // every deal
+  const mOpenComm = mAllDeals.reduce((a,s)=>a+getMyComm(s,sst),0)
   const mClosComm = mClos.reduce((a,s)=>a+(+s.myComm||0),0);
 
   const openCommEl=document.getElementById('ov-open-comm');
@@ -1716,7 +1942,8 @@ function renderOverview(){
   if(statusBreakdown.booked)   cntParts.push(statusBreakdown.booked+' booked');
   if(statusBreakdown.loan)     cntParts.push(statusBreakdown.loan+' processing loan');
   if(statusBreakdown.approved) cntParts.push(statusBreakdown.approved+' loan approved');
-  if(openCntEl) openCntEl.textContent=cntParts.length?cntParts.join(' · '):'0 deals';
+  const mAllActive = monthSales.filter(s=>!isCancelled(s.status));
+  if(openCntEl) openCntEl.textContent=mAllActive.length+' opened · '+mClos.length+' closed';
   if(closeCommEl) closeCommEl.textContent=fmtRMExact(mClosComm);
   if(closeCntEl)  closeCntEl.textContent=mClos.length+' SPA signed';
 
@@ -1861,14 +2088,103 @@ function shiftSourceMonth(dir){
   renderSourceAnalytics();
 }
 
+// Normalize status code from sheet display text → app code
+function normStatus(raw){
+  if(!raw) return 'booked';
+  const s = String(raw).toLowerCase().trim();
+  // Exact code matches first
+  if(s==='spa')          return 'spa';
+  if(s==='completed')    return 'completed';
+  if(s==='loan')         return 'loan';
+  if(s==='approved')     return 'approved';
+  if(s==='booked')       return 'booked';
+  if(s==='cancellation') return 'cancellation';
+  if(s==='cancelled')    return 'cancellation';
+  // Display text matches (from Google Sheet column)
+  if(s.includes('sign spa'))        return 'spa';
+  if(s.includes('closing'))         return 'spa';
+  if(s.includes('processing loan')) return 'loan';
+  if(s.includes('loan approved'))   return 'approved';
+  if(s.includes('opening')||s.includes('booked')) return 'booked';
+  if(s.includes('cancel'))          return 'cancellation';
+  return 'booked';
+}
+
+// Central helper — get normalized sale data
+function cleanSale(s){
+  return {
+    ...s,
+    status:   normStatus(s.status||'booked'),
+    date:     normSaleDate(s.date||'')||'',
+    price:    +(s.price||0),
+    rebate:   +(s.rebate||0),
+    nettPrice:+(s.nettPrice||(+(s.price||0)-+(s.rebate||0))),
+    rate:     +(s.rate||2),
+    gross:    +(s.gross||0),
+    nettComm: +(s.nettComm||0),
+    myComm:   +(s.myComm||0),
+  };
+}
+
+// Get myComm — use stored value if > 0, else calculate
+function getMyComm(s, sst){
+  if(+s.myComm > 0) return +s.myComm;
+  const np = +s.nettPrice || ((+s.price||0)-(+s.rebate||0));
+  const gr = np * (+s.rate||2) / 100;
+  const nc = gr / (1 + (sst||0.08));
+  const pct = (()=>{
+    const mr = String(s.myrole||'100%');
+    const n = parseFloat(mr);
+    if(!isNaN(n)) return n > 1 ? n/100 : n;
+    return ({lead:0.40,app:0.30,closer:0.30,'lead+app':0.70,'lead+closer':0.70,'app+closer':0.60,all:1.00}[mr]||1.00);
+  })();
+  return nc * pct;
+}
+
+// Normalise sale date to YYYY-MM-DD for consistent comparison
+function normSaleDate(val){
+  if(!val) return '';
+  const s = String(val).trim();
+  // Already YYYY-MM-DD
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+  // D/M/YYYY or DD/MM/YYYY (Google Sheets date)
+  const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if(m) return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  // Try JS Date parse
+  try{
+    const d = new Date(s);
+    if(!isNaN(d.getTime())){
+      return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    }
+  }catch(e){}
+  return s;
+}
+
+// Normalise any date string/object → 'YYYY-MM'
+function normYearMonth(val){
+  if(!val) return '';
+  const s = String(val).trim();
+  // Already YYYY-MM or YYYY-MM-DD
+  if(/^\d{4}-\d{2}/.test(s)) return s.slice(0,7);
+  // DD/MM/YYYY or D/M/YYYY (Malaysian format from sheet)
+  const mdy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if(mdy) return mdy[3]+'-'+mdy[2].padStart(2,'0');
+  // Try parsing as Date
+  try{
+    const d = new Date(s);
+    if(!isNaN(d.getTime())) return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  }catch(e){}
+  return '';
+}
+
 function renderSourceAnalytics(){
   // Build per-source counts
   const srcAll = {}, srcMonth = {};
   leads.forEach(l => {
     const src   = l.source || 'Unknown';
-    const added = (l.dateAdded || l.createdAt || '').slice(0, 7);
+    const added = normYearMonth(l.dateAdded || l.createdAt || '');
     srcAll[src]  = (srcAll[src]  || 0) + 1;
-    if(added === sourceViewMonth) srcMonth[src] = (srcMonth[src] || 0) + 1;
+    if(added && added === sourceViewMonth) srcMonth[src] = (srcMonth[src] || 0) + 1;
   });
 
   // Update labels
@@ -1925,8 +2241,8 @@ function renderSourceAnalytics(){
   }
   const monthCounts = {};
   leads.forEach(l => {
-    const m = (l.dateAdded||l.createdAt||'').slice(0,7);
-    if(months12.includes(m)) monthCounts[m] = (monthCounts[m]||0)+1;
+    const m = normYearMonth(l.dateAdded||l.createdAt||'');
+    if(m && months12.includes(m)) monthCounts[m] = (monthCounts[m]||0)+1;
   });
   const maxBar = Math.max(...months12.map(m => monthCounts[m]||0), 1);
   hmEl.innerHTML = months12.map(m => {
@@ -2001,56 +2317,224 @@ function renderLeadList(){
 // ═══════════════════════════════════
 // SALES & COMMISSION
 // ═══════════════════════════════════
-function renderSales(){
-  const sst       = (+config.sst||8)/100;
-  const thisMonth = config.month || new Date().toISOString().slice(0,7);
-  const thisYear  = config.year  || thisMonth.slice(0,4);
-  const allSales  = sales.filter(s=>!isCancelled(s.status));
-  const myPct     = s=>{const mr=s.myrole||'100%';if(!isNaN(parseFloat(mr)))return parseFloat(mr)/100;return({lead:0.40,app:0.30,closer:0.30,'lead+app':0.70,'lead+closer':0.70,'app+closer':0.60,all:1.00}[mr]||1.00);};
-  const isClosingFn = s=>s.status==='spa'||s.status==='completed';
+// ═══════════════════════════════════
+// ALL SALES RECORDS PAGE
+// ═══════════════════════════════════
+function renderAllSales(){
+  const SST = (+config.sst||8)/100;
+  const q   = (document.getElementById('allsales-search')||{value:''}).value.toLowerCase();
+  const fSt = (document.getElementById('allsales-status')||{value:''}).value;
+  const fPr = (document.getElementById('allsales-project')||{value:''}).value;
+  const fYr = (document.getElementById('allsales-year')||{value:''}).value;
+  const sort= (document.getElementById('allsales-sort')||{value:'date-desc'}).value;
 
-  // Year label
+  // Clean all sales
+  const all = sales.map(cleanSale);
+
+  // Populate project filter
+  const projSel = document.getElementById('allsales-project');
+  if(projSel){
+    const projs=[...new Set(all.map(s=>s.project).filter(Boolean))].sort();
+    const curProj=projSel.value;
+    projSel.innerHTML='<option value="">All Projects</option>'+projs.map(p=>`<option value="${esc(p)}"${p===curProj?' selected':''}>${esc(p)}</option>`).join('');
+  }
+  // Populate year filter
+  const yrSel = document.getElementById('allsales-year');
+  if(yrSel){
+    const yrs=[...new Set(all.map(s=>s.date.slice(0,4)).filter(Boolean))].sort().reverse();
+    const curYr=yrSel.value;
+    yrSel.innerHTML='<option value="">All Years</option>'+yrs.map(y=>`<option value="${y}"${y===curYr?' selected':''}>${y}</option>`).join('');
+  }
+
+  // Apply filters
+  let filtered = all.filter(s=>{
+    if(q && !`${s.buyer} ${s.project} ${s.unitno} ${s.phone}`.toLowerCase().includes(q)) return false;
+    if(fSt && s.status!==fSt) return false;
+    if(fPr && s.project!==fPr) return false;
+    if(fYr && !s.date.startsWith(fYr)) return false;
+    return true;
+  });
+
+  // Sort
+  filtered.sort((a,b)=>{
+    if(sort==='date-asc')   return a.date.localeCompare(b.date);
+    if(sort==='comm-desc')  return getMyComm(b,SST)-getMyComm(a,SST);
+    if(sort==='price-desc') return b.price-a.price;
+    return b.date.localeCompare(a.date); // date-desc default
+  });
+
+  // ── All-time summary banner ──
+  const nonCan  = all.filter(s=>!isCancelled(s.status));
+  const allClos = nonCan.filter(s=>isClosing(s.status));
+  const allOpen = nonCan.filter(s=>isOpening(s.status));
+  const totalRevenue  = allClos.reduce((a,s)=>a+(s.nettPrice||s.price),0);
+  const totalClosComm = allClos.reduce((a,s)=>a+getMyComm(s,SST),0);
+  // Opening comm = ALL deals ever (including cancellations — track historic comm)
+  const allWithCan    = sales.map(cleanSale).filter(s=>s.date); // no status filter
+  const totalOpenComm = allWithCan.reduce((a,s)=>a+getMyComm(s,SST),0);
+  const totalMyComm   = totalClosComm;  // Total = closing only (confirmed earned)
+
+  const bannerEl = document.getElementById('allsales-banner');
+  if(bannerEl) bannerEl.innerHTML=`
+    <div style="background:linear-gradient(140deg,#111110,#1c1c2e 60%,#0f1420);border-radius:var(--r-xl);padding:24px 28px;border:1px solid rgba(255,255,255,0.045);box-shadow:0 16px 48px rgba(0,0,0,0.18);position:relative;overflow:hidden;">
+      <div style="position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,0.12) 0%,transparent 65%);pointer-events:none;"></div>
+      <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:rgba(255,255,255,0.35);margin-bottom:16px;">All Time Performance</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:20px;position:relative;z-index:1;">
+        <div>
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.3);margin-bottom:6px;">Total Sales</div>
+          <div style="font-size:28px;font-weight:800;color:#fff;letter-spacing:-0.04em;line-height:1;">${nonCan.length}</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;">🟠${nonCan.length} opened · 🟢${allClos.length} closed</div>
+        </div>
+        <div>
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.3);margin-bottom:6px;">Total Revenue</div>
+          <div style="font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.03em;line-height:1;">${fmtRM(totalRevenue)}</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;">closing nett price</div>
+        </div>
+        <div>
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:rgba(251,146,60,0.7);margin-bottom:6px;">🟠 Opening Comm</div>
+          <div style="font-size:22px;font-weight:800;color:rgba(251,146,60,0.9);letter-spacing:-0.03em;line-height:1;">${fmtRMExact(totalOpenComm)}</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;">all ${all.length} booked</div>
+        </div>
+        <div>
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:rgba(74,222,128,0.7);margin-bottom:6px;">🟢 Closing Comm</div>
+          <div style="font-size:22px;font-weight:800;color:#4ade80;letter-spacing:-0.03em;line-height:1;">${fmtRMExact(totalClosComm)}</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;">${allClos.length} SPA signed</div>
+        </div>
+        <div>
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.6);margin-bottom:6px;">💰 Total My Comm</div>
+          <div style="font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.03em;line-height:1;">${fmtRMExact(totalMyComm)}</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;">closing (confirmed)</div>
+        </div>
+      </div>
+    </div>`;
+
+  // ── Filtered KPI cards ──
+  const fNonCan  = filtered.filter(s=>!isCancelled(s.status));
+  const fClos    = fNonCan.filter(s=>isClosing(s.status));
+  const fOpen    = fNonCan.filter(s=>isOpening(s.status));
+  const fRevenue = fClos.reduce((a,s)=>a+(s.nettPrice||s.price),0);
+  const fCComm   = fClos.reduce((a,s)=>a+getMyComm(s,SST),0);
+  const fOComm   = fOpen.reduce((a,s)=>a+getMyComm(s,SST),0);
+  const kpiEl = document.getElementById('allsales-kpis');
+  if(kpiEl) kpiEl.innerHTML=`
+    <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:rgba(37,99,235,0.08)">📋</div></div><div class="kpi-val">${filtered.length}</div><div class="kpi-label">Showing (filtered)</div></div>
+    <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:var(--orange-bg)">🟠</div></div><div class="kpi-val" style="font-size:18px;color:var(--orange)">${fmtRMExact(fOComm)}</div><div class="kpi-label">Opening Comm</div></div>
+    <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:var(--green-bg)">🟢</div></div><div class="kpi-val" style="font-size:18px;color:var(--green)">${fmtRMExact(fCComm)}</div><div class="kpi-label">Closing Comm</div></div>
+    <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:#e9faf0">💵</div></div><div class="kpi-val" style="font-size:18px;color:var(--green)">${fmtRM(fRevenue)}</div><div class="kpi-label">Revenue (Closing)</div></div>`;
+
+  // ── Table ──
+  const tbody = document.getElementById('allsales-body');
+  if(!tbody) return;
+  if(filtered.length===0){
+    tbody.innerHTML=`<tr><td colspan="11" style="text-align:center;padding:32px;color:var(--text-3);">No records match your filter</td></tr>`;
+    const totEl=document.getElementById('allsales-totals'); if(totEl) totEl.innerHTML='';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(s=>{
+    const isCan  = isCancelled(s.status);
+    const isClos = isClosing(s.status);
+    const isOpen = isOpening(s.status);
+    const myC    = isCan ? 0 : getMyComm(s, SST);
+    const np     = s.nettPrice || (s.price - s.rebate);
+    const gross  = s.gross || (np * s.rate / 100);
+    const nettC  = s.nettComm || (gross / (1+SST));
+    const ss     = getSaleStatus(s.status);
+    const pctDisp= String(s.myrole||'100%').replace('%','')+'%';
+    const typeLabel = isCan  ? '<span style="color:var(--text-3);font-size:11px;">Cancelled</span>'
+                    : isClos ? '<span style="color:var(--green);font-weight:700;font-size:11px;">🟢 Closing</span>'
+                    : isOpen ? '<span style="color:var(--orange);font-weight:700;font-size:11px;">🟠 Opening</span>'
+                    : '—';
+    return `<tr class="data-row" onclick="openSaleModal('${s.id}')" style="${isCan?'opacity:0.4;':''}">
+      <td style="font-size:12px;color:var(--text-2);white-space:nowrap;">${fmtDate(s.date)}</td>
+      <td>
+        <strong>${esc(s.buyer)}</strong>
+        ${s.phone?'<br><span style="font-size:10px;color:var(--text-3)">'+esc(s.phone)+'</span>':''}
+      </td>
+      <td style="font-size:11px;">
+        ${esc(s.project||'—')}
+        ${s.unitno?'<br><span style="color:var(--text-3)">'+esc(s.unitno)+'</span>':''}
+      </td>
+      <td style="white-space:nowrap;">${fmtRM(s.price)}</td>
+      <td style="font-size:12px;white-space:nowrap;">${fmtRM(np)}</td>
+      <td style="font-size:12px;color:var(--text-2);">${s.rate}%</td>
+      <td style="font-size:12px;color:var(--green);font-weight:600;">${fmtRMExact(nettC)}</td>
+      <td style="font-size:12px;color:var(--text-2);">${pctDisp}</td>
+      <td style="font-weight:700;white-space:nowrap;">
+        ${isCan?'<span style="color:var(--text-3)">—</span>':
+          isClos?'<span style="color:var(--green)">'+fmtRMExact(myC)+'</span>':
+          isOpen?'<span style="color:var(--orange)">'+fmtRMExact(myC)+'</span>':
+          fmtRMExact(myC)}
+      </td>
+      <td>${typeLabel}</td>
+      <td style="white-space:nowrap;"><span class="ss-pill ${ss.cls}">${ss.text}</span></td>
+    </tr>`;
+  }).join('');
+
+  // ── Totals footer ──
+  const totEl = document.getElementById('allsales-totals');
+  if(totEl) totEl.innerHTML=`
+    <span style="font-size:12px;color:var(--text-3);font-weight:600;">${filtered.length} records</span>
+    <span style="font-size:12px;font-weight:700;">🟠 Opening: <strong style="color:var(--orange);">${fmtRMExact(fOComm)}</strong></span>
+    <span style="font-size:12px;font-weight:700;">🟢 Closing: <strong style="color:var(--green);">${fmtRMExact(fCComm)}</strong></span>
+    <span style="font-size:12px;font-weight:700;">Total My Comm: <strong style="color:var(--blue);">${fmtRMExact(fOComm+fCComm)}</strong></span>
+    <span style="font-size:12px;font-weight:600;color:var(--text-2);">Revenue: <strong style="color:var(--text);">${fmtRM(fRevenue)}</strong></span>`;
+}
+
+
+function renderSales(){
+  const SST      = (+config.sst||8)/100;
+  const thisMonth = config.month || new Date().toISOString().slice(0,7);
+  const thisYear  = config.year || new Date().getFullYear().toString();
+
+  // ── Clean all sales once ──
+  const ALL = sales.map(cleanSale); // includes cancellations — they count in opening comm
+
+  // ── Year filter ──
+  // YSAll = every deal this year including cancellations (for the big opening count)
+  const YSAll = sales.map(cleanSale).filter(s=>s.date.startsWith(thisYear));
+  const YS = ALL.filter(s=>s.date.startsWith(thisYear));
+  const YO = YS.filter(s=>isOpening(s.status));   // booked/loan/approved
+  const YC = YS.filter(s=>isClosing(s.status));   // spa/completed
+  const YCan = YSAll.filter(s=>isCancelled(s.status)); // cancellations
+
+  const yRev     = YC.reduce((a,s)=>a+(s.nettPrice||s.price),0);
+  const yMyComm  = YC.reduce((a,s)=>a+getMyComm(s,SST),0);
+  const yGross   = YC.reduce((a,s)=>a+(s.gross||(s.nettPrice||s.price)*s.rate/100),0);
+  const ySst     = yGross - yMyComm;
+  // Opening comm = ALL deals booked this year including cancellations
+  const yAll     = YS;  // every deal, no status filter
+  const yOpenComm= yAll.reduce((a,s)=>a+getMyComm(s,SST),0);
+
+  // Year display
   const yrEl=document.getElementById('year-display');
   if(yrEl) yrEl.textContent=thisYear;
 
-  // Month display label
+  // Month label
   const months=getYearMonths(thisYear);
   const mEl=document.getElementById('month-display');
-  if(mEl) mEl.textContent=new Date(thisMonth+'-01').toLocaleDateString('en-MY',{month:'long',year:'numeric'});
+  if(mEl) mEl.textContent=new Date(thisMonth+'-01T00:00:00').toLocaleDateString('en-MY',{month:'long',year:'numeric'});
 
   // ── Dark year banner ──
-  const ySales  = allSales.filter(s=>s.date&&s.date.slice(0,4)===thisYear);
-  const yOpen   = ySales.filter(s=>isOpening(s.status));
-  const yClos   = ySales.filter(s=>isClosingFn(s.status));
-  const yRev    = yClos.reduce((a,s)=>a+(+s.nettPrice||+s.price||0)*myPct(s),0);
-  const yGross  = yClos.reduce((a,s)=>a+(+s.gross||0)*myPct(s),0);
-  const yMyComm = yClos.reduce((a,s)=>a+(+s.myComm||0),0);
-  const ySst    = yGross-yMyComm;
-  const yOpenComm=yOpen.reduce((a,s)=>{
-    if(+s.myComm) return a+(+s.myComm||0);
-    const np=(+s.nettPrice||(+s.price||0)-(+s.rebate||0));
-    return a+np*(+s.rate||2)/100/(1+sst)*myPct(s);
-  },0);
-
   const yelEl=document.getElementById('yearly-summary-cards');
   if(yelEl) yelEl.innerHTML=`
     <div style="background:linear-gradient(140deg,#111110,#1c1c2e 60%,#0f1420);border-radius:var(--r-xl);padding:24px 28px;border:1px solid rgba(255,255,255,0.045);box-shadow:0 16px 48px rgba(0,0,0,0.18);position:relative;overflow:hidden;">
       <div style="position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,0.12) 0%,transparent 65%);pointer-events:none;"></div>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;position:relative;z-index:1;">
         <div>
-          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:rgba(255,255,255,0.35);margin-bottom:6px;">${thisYear} Total Sales</div>
-          <div style="font-size:28px;font-weight:800;color:#fff;letter-spacing:-0.04em;line-height:1;">${ySales.length}</div>
-          <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;">🟠${yOpen.length} open · 🟢${yClos.length} close</div>
+          <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:rgba(255,255,255,0.35);margin-bottom:6px;">${thisYear} Total Opened</div>
+          <div style="font-size:28px;font-weight:800;color:rgba(251,146,60,0.9);letter-spacing:-0.04em;line-height:1;">${YSAll.length}</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;">🟢${YC.length} closed &nbsp;·&nbsp; ❌${YCan.length} cancelled</div>
         </div>
         <div>
           <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:rgba(255,255,255,0.35);margin-bottom:6px;">${thisYear} Revenue</div>
           <div style="font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.03em;line-height:1;">${fmtRM(yRev)}</div>
-          <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;">closing sales</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;">closing sales nett price</div>
         </div>
         <div>
           <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:rgba(251,146,60,0.7);margin-bottom:6px;">🟠 ${thisYear} Opening Comm</div>
           <div style="font-size:22px;font-weight:800;color:rgba(251,146,60,0.9);letter-spacing:-0.03em;line-height:1;">${fmtRMExact(yOpenComm)}</div>
-          <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;">${yOpen.length} pending SPA</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:3px;">${yAll.length} deals booked</div>
         </div>
         <div>
           <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:rgba(74,222,128,0.7);margin-bottom:6px;">🟢 ${thisYear} Closing Comm</div>
@@ -2061,58 +2545,51 @@ function renderSales(){
     </div>`;
 
   // ── Monthly KPI cards ──
-  const mSales   = allSales.filter(s=>s.date&&s.date.slice(0,7)===thisMonth&&!isCancelled(s.status));
-  const mOpening = mSales.filter(s=>isOpening(s.status));
-  const mClosing = mSales.filter(s=>isClosingFn(s.status));
-  const mRev     = mClosing.reduce((a,s)=>a+(+s.nettPrice||+s.price||0)*myPct(s),0);
-  const mMyComm  = mClosing.reduce((a,s)=>a+(+s.myComm||0),0);
-  const mOpeningComm=mOpening.reduce((a,s)=>{
-    if(+s.myComm) return a+(+s.myComm||0);
-    const np=(+s.nettPrice||(+s.price||0)-(+s.rebate||0));
-    return a+np*(+s.rate||2)/100/(1+sst)*myPct(s);
-  },0);
-
-  const d=new Date(thisMonth+'-01');
-  const monthLabel=d.toLocaleDateString('en-MY',{month:'long',year:'numeric'});
-  const secTitle=document.getElementById('months-section-title');
-  if(secTitle) secTitle.textContent='Monthly Breakdown — '+thisYear;
+  const MS = ALL.filter(s=>s.date.startsWith(thisMonth)); // includes cancellations for opening comm
+  const MO = MS.filter(s=>isOpening(s.status));
+  const MC = MS.filter(s=>isClosing(s.status));
+  // Opening comm = ALL deals this month including cancellations
+  const mAll     = MS; // every deal including cancellations
+  const mOpenComm = mAll.reduce((a,s)=>a+getMyComm(s,SST),0);
+  const mClosComm = MC.reduce((a,s)=>a+getMyComm(s,SST),0);
+  const mRev      = MC.reduce((a,s)=>a+(s.nettPrice||s.price),0);
+  const mLabel    = new Date(thisMonth+'-01T00:00:00').toLocaleDateString('en-MY',{month:'long',year:'numeric'});
   const logTitle=document.getElementById('sales-log-title');
-  if(logTitle) logTitle.textContent='Sales Log — '+monthLabel;
+  if(logTitle) logTitle.textContent='Sales Log — '+mLabel;
 
   const sumEl=document.getElementById('sales-summary-cards');
   if(sumEl) sumEl.innerHTML=`
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
-      <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:rgba(37,99,235,0.08)">📋</div></div><div class="kpi-val">${mSales.length}</div><div class="kpi-label">🟠${mOpening.length} open · 🟢${mClosing.length} close</div></div>
-      <div class="kpi-card" style="--glow:rgba(180,83,9,0.06)"><div class="kpi-top"><div class="kpi-icon" style="background:var(--orange-bg)">🟠</div></div><div class="kpi-val" style="font-size:18px;color:var(--orange)">${fmtRMExact(mOpeningComm)}</div><div class="kpi-label">Opening Comm (${mOpening.length} deal${mOpening.length!==1?'s':''})</div></div>
-      <div class="kpi-card" style="--glow:rgba(21,128,61,0.06)"><div class="kpi-top"><div class="kpi-icon" style="background:var(--green-bg)">🟢</div></div><div class="kpi-val" style="font-size:18px;color:var(--green)">${fmtRMExact(mMyComm)}</div><div class="kpi-label">Closing Comm (${mClosing.length} SPA)</div></div>
-      <div class="kpi-card" style="--glow:rgba(21,128,61,0.06)"><div class="kpi-top"><div class="kpi-icon" style="background:#e9faf0">💵</div></div><div class="kpi-val" style="font-size:18px;color:var(--green)">${fmtRM(mRev)}</div><div class="kpi-label">My Revenue (Closing)</div></div>
+      <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:rgba(37,99,235,0.08)">📋</div></div><div class="kpi-val">${mAll.filter(s=>!isCancelled(s.status)).length}</div><div class="kpi-label">🟠${mAll.filter(s=>!isCancelled(s.status)).length} opened · 🟢${MC.length} closed</div></div>
+      <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:var(--orange-bg)">🟠</div></div><div class="kpi-val" style="font-size:18px;color:var(--orange)">${fmtRMExact(mOpenComm)}</div><div class="kpi-label">Opening Comm (${mAll.length} booked)</div></div>
+      <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:var(--green-bg)">🟢</div></div><div class="kpi-val" style="font-size:18px;color:var(--green)">${fmtRMExact(mClosComm)}</div><div class="kpi-label">Closing Comm (${MC.length} SPA)</div></div>
+      <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:#e9faf0">💵</div></div><div class="kpi-val" style="font-size:18px;color:var(--green)">${fmtRM(mRev)}</div><div class="kpi-label">My Revenue (Closing)</div></div>
     </div>`;
 
-  // ── All 12 month cards ──
-  const maxRev=Math.max(...months.map(m=>allSales.filter(s=>s.date&&s.date.slice(0,7)===m&&!isCancelled(s.status)).reduce((a,s)=>a+(+s.nettPrice||+s.price||0)*myPct(s),0)),1);
+  // ── 12 month grid ──
+  const secTitle=document.getElementById('months-section-title');
+  if(secTitle) secTitle.textContent='Monthly Breakdown — '+thisYear;
+  const maxRev = Math.max(...months.map(m=>ALL.filter(s=>s.date.startsWith(m)&&isClosing(s.status)).reduce((a,s)=>a+(s.nettPrice||s.price),0)),1);
   const mgEl=document.getElementById('month-grid');
   if(mgEl) mgEl.innerHTML=months.map(m=>{
-    const ms     = allSales.filter(s=>s.date&&s.date.slice(0,7)===m&&!isCancelled(s.status));
-    const msClos = ms.filter(s=>isClosingFn(s.status));
-    const msOpen = ms.filter(s=>isOpening(s.status));
-    const rev    = msClos.reduce((a,s)=>a+(+s.nettPrice||+s.price||0)*myPct(s),0);
-    const comm   = msClos.reduce((a,s)=>a+(+s.myComm||0),0);
-    const openC  = msOpen.reduce((a,s)=>{
-      if(+s.myComm) return a+(+s.myComm||0);
-      const np=(+s.nettPrice||(+s.price||0)-(+s.rebate||0));
-      return a+np*(+s.rate||2)/100/(1+sst)*myPct(s);
-    },0);
-    const isCur=m===thisMonth;
+    const ms  = ALL.filter(s=>s.date.startsWith(m));
+    const msc = ms.filter(s=>isClosing(s.status));
+    const mso = ms.filter(s=>isOpening(s.status));
+    const rev   = msc.reduce((a,s)=>a+(s.nettPrice||s.price),0);
+    const msAll    = ms; // all deals including cancellations
+    const totalComm = msAll.reduce((a,s)=>a+getMyComm(s,SST),0);
+    const ccomm = msc.reduce((a,s)=>a+getMyComm(s,SST),0);
+    const isCur = m===thisMonth;
     return `<div class="month-card${isCur?' selected':''}" onclick="selectMonth('${m}')">
       <div class="month-card-top">
         <div class="month-name">${fmtMonthLabel(m)}</div>
-        <div class="month-units">${ms.length>0?'🟠'+msOpen.length+' 🟢'+msClos.length:'—'}</div>
+        <div class="month-units">${ms.length>0?'🟠'+ms.filter(s=>!isCancelled(s.status)).length+' 🟢'+msc.length:'—'}</div>
       </div>
       <div class="month-rev">${rev>0?fmtRM(rev):'<span style="color:var(--text-3);font-size:13px">—</span>'}</div>
       <div class="month-comm">
-        ${comm>0?'<span style="color:var(--green)">🟢 '+fmtRMExact(comm)+'</span>':''}
-        ${openC>0?(comm>0?' · ':'')+'<span style="color:var(--orange)">🟠 '+fmtRMExact(openC)+'</span>':''}
-        ${comm===0&&openC===0?'<span style="color:var(--text-3)">'+(ms.length>0?'pending':'—')+'</span>':''}
+        ${totalComm>0?'<span style="color:var(--orange)">🟠 '+fmtRMExact(totalComm)+'</span>':''}
+        ${ccomm>0?' <span style="color:var(--green)">🟢 '+fmtRMExact(ccomm)+'</span>':''}
+        ${totalComm===0?'<span style="color:var(--text-3)">'+(ms.length>0?'no sales':'—')+'</span>':''}
       </div>
       <div class="month-bar-bg"><div class="month-bar-fill" style="width:${Math.round(rev/maxRev*100)}%"></div></div>
     </div>`;
@@ -2123,24 +2600,21 @@ function renderSales(){
 }
 
 
-
 function renderSalesLog(){
-  const sst       = (+config.sst||8)/100;
+  const SST       = (+config.sst||8)/100;
   const thisMonth = config.month || new Date().toISOString().slice(0,7);
-  const myPct     = s=>{const mr=s.myrole||'100%';if(!isNaN(parseFloat(mr)))return parseFloat(mr)/100;return 1;};
-  const isClosingFn=s=>s.status==='spa'||s.status==='completed';
 
-  // Selected month sales, newest first
-  const monthSales=[...sales]
-    .filter(s=>s.date&&s.date.slice(0,7)===thisMonth)
-    .sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+  // Clean all sales for this month — normalize status and date
+  const monthSales = sales
+    .map(cleanSale)
+    .filter(s=>s.date.startsWith(thisMonth)) // includes cancellations
+    .sort((a,b)=>b.date.localeCompare(a.date));
 
-  const tbody=document.getElementById('sales-log-body');
+  const tbody = document.getElementById('sales-log-body');
   if(!tbody) return;
 
-  const cntEl=document.getElementById('sales-log-count');
-  const nonCancelled=monthSales.filter(s=>!isCancelled(s.status));
-  if(cntEl) cntEl.textContent=monthSales.length+' record'+(monthSales.length!==1?'s':'');
+  const cntEl = document.getElementById('sales-log-count');
+  if(cntEl) cntEl.textContent = monthSales.length+' record'+(monthSales.length!==1?'s':'');
 
   if(monthSales.length===0){
     tbody.innerHTML=`<tr><td colspan="12" style="text-align:center;padding:28px;color:var(--text-3);">No sales for this month — click "+ Record Sale"</td></tr>`;
@@ -2149,49 +2623,51 @@ function renderSalesLog(){
     return;
   }
 
-  tbody.innerHTML=monthSales.map(s=>{
-    const sRate  =(+s.rate||2)/100;
-    const rebate =+s.rebate||0;
-    const nettPr =(+s.price||0)-rebate;
-    const gross  =s.gross!=null?s.gross:nettPr*sRate;
-    const nettC  =s.nettComm!=null?s.nettComm:gross/(1+sst);
-    const sstAmt =gross-nettC;
-    const myC    =s.myComm!=null?s.myComm:nettC;
-    const ss     =getSaleStatus(s.status);
-    const isCan  =isCancelled(s.status);
+  tbody.innerHTML = monthSales.map(s=>{
+    const isCan   = isCancelled(s.status);
+    const isClos  = isClosing(s.status);
+    const isOpen  = isOpening(s.status);
+    const myC     = isCan ? 0 : getMyComm(s, SST);
+    const np      = s.nettPrice || (s.price - s.rebate);
+    const gross   = s.gross   || (np * s.rate / 100);
+    const nettC   = s.nettComm || (gross / (1+SST));
+    const sstAmt  = gross - nettC;
+    const ss      = getSaleStatus(s.status);
     return `<tr class="data-row" onclick="openSaleModal('${s.id}')" style="${isCan?'opacity:0.45;':''}">
-      <td style="font-size:12px;color:var(--text-2);">${s.date||'—'}</td>
+      <td style="font-size:12px;color:var(--text-2);white-space:nowrap;">${fmtDate(s.date)}</td>
       <td><strong>${esc(s.buyer)}</strong>${s.phone?'<br><span style="font-size:10px;color:var(--text-3)">'+esc(s.phone)+'</span>':''}</td>
       <td style="font-size:11px;">${esc(s.project||'—')}${s.unitno?'<br><span style="color:var(--text-3)">'+esc(s.unitno)+'</span>':''}</td>
-      <td>${fmtRM(+s.price||0)}</td>
-      <td style="font-size:12px;color:var(--red);">${rebate>0?'-'+fmtRM(rebate):'—'}</td>
-      <td style="font-size:12px;">${fmtRM(nettPr)}</td>
-      <td style="font-size:12px;color:var(--text-2);">${s.rate||'—'}%</td>
+      <td>${fmtRM(s.price)}</td>
+      <td style="color:var(--red);font-size:12px;">${s.rebate>0?'-'+fmtRM(s.rebate):'—'}</td>
+      <td style="font-size:12px;">${fmtRM(np)}</td>
+      <td style="font-size:12px;color:var(--text-2);">${s.rate}%</td>
       <td>${fmtRMExact(gross)}</td>
       <td style="color:var(--red);font-size:12px;">-${fmtRMExact(sstAmt)}</td>
       <td style="color:var(--green);font-weight:600;">${fmtRMExact(nettC)}</td>
-      <td style="color:var(--blue);font-weight:700;">${isCan?'—':fmtRMExact(myC)}</td>
-      <td><span class="ss-pill ${ss.cls}">${ss.text}</span></td>
+      <td style="font-weight:700;">
+        ${isCan?'<span style="color:var(--text-3)">—</span>':
+          isClos?'<span style="color:var(--green)">'+fmtRMExact(myC)+'</span>':
+          isOpen?'<span style="color:var(--orange)">'+fmtRMExact(myC)+'</span>':
+          fmtRMExact(myC)}
+      </td>
+      <td style="white-space:nowrap;"><span class="ss-pill ${ss.cls}">${ss.text}</span></td>
     </tr>`;
   }).join('');
 
-  // Totals footer
-  const closingRows =nonCancelled.filter(s=>isClosingFn(s.status));
-  const openingRows =nonCancelled.filter(s=>isOpening(s.status));
-  const totSPA      =closingRows.reduce((a,s)=>a+(+s.price||0),0);
-  const totMyComm   =closingRows.reduce((a,s)=>a+(+s.myComm||0),0);
-  const totOpenComm =openingRows.reduce((a,s)=>{
-    if(+s.myComm) return a+(+s.myComm||0);
-    const np=(+s.nettPrice||(+s.price||0)-(+s.rebate||0));
-    return a+np*(+s.rate||2)/100/(1+sst)*myPct(s);
-  },0);
-  const totEl=document.getElementById('sales-log-totals');
+  // ── Totals footer ──
+  const closing  = monthSales.filter(s=>isClosing(s.status));
+  const active   = monthSales.filter(s=>!isCancelled(s.status));
+  const totSPA   = closing.reduce((a,s)=>a+s.price,0);
+  const totClose = closing.reduce((a,s)=>a+getMyComm(s,SST),0);
+  // Opening comm = ALL deals including cancellations (track what you earned at time of booking)
+  const totOpen  = monthSales.reduce((a,s)=>a+getMyComm(s,SST),0);
+
+  const totEl = document.getElementById('sales-log-totals');
   if(totEl) totEl.innerHTML=`
-    <span style="font-size:12px;color:var(--text-3);font-weight:600;">${nonCancelled.length} active</span>
+    <span style="font-size:12px;color:var(--text-3);font-weight:600;">${active.length} active</span>
     <span style="font-size:12px;font-weight:600;color:var(--text-2);">SPA: <strong style="color:var(--text);">${fmtRM(totSPA)}</strong></span>
-    <span style="font-size:12px;font-weight:600;">🟠 Opening: <strong style="color:var(--orange);">${fmtRMExact(totOpenComm)}</strong></span>
-    <span style="font-size:12px;font-weight:600;">🟢 Closing: <strong style="color:var(--green);">${fmtRMExact(totMyComm)}</strong></span>
-    <span style="font-size:12px;font-weight:700;">Total My Comm: <strong style="color:var(--blue);">${fmtRMExact(totOpenComm+totMyComm)}</strong></span>`;
+    <span style="font-size:12px;font-weight:700;">🟠 Opening Comm: <strong style="color:var(--orange);">${fmtRMExact(totOpen)}</strong> <span style="font-size:10px;font-weight:400;color:var(--text-3);">all deals</span></span>
+    <span style="font-size:12px;font-weight:700;">🟢 Closing Comm: <strong style="color:var(--green);">${fmtRMExact(totClose)}</strong> <span style="font-size:10px;font-weight:400;color:var(--text-3);">SPA only</span></span>`;
 }
 
 
@@ -2201,12 +2677,12 @@ function renderProjectAnalytics(){
   const sst    = (+config.sst||8)/100;
   const thisYear  = config.year  || new Date().getFullYear().toString();
   const thisMonth = config.month || new Date().toISOString().slice(0,7);
-  const myPctFn   = s => { const mr=s.myrole||'100%'; if(!isNaN(parseFloat(mr))) return parseFloat(mr)/100; return 1; };
+  const myPctFn   = s => { const mr=String(s.myrole||'100%'); const n=parseFloat(mr); if(!isNaN(n)) return n>1?n/100:n; return 1; };
   const filtered = sales.filter(s => {
     if(s.status==='cancelled'||s.status==='cancellation') return false;
     if(!s.date) return false;
-    if(mode==='year'  && s.date.slice(0,4)!==thisYear)  return false;
-    if(mode==='month' && s.date.slice(0,7)!==thisMonth) return false;
+    if(mode==='year'  && normSaleDate(s.date).slice(0,4)!==thisYear)  return false;
+    if(mode==='month' && normSaleDate(s.date).slice(0,7)!==thisMonth) return false;
     return true;
   });
   const byProject = {};
@@ -2295,8 +2771,9 @@ function shiftYear(dir){
 }
 
 function getYearMonths(year){
-  const months=[];
-  for(let i=1;i<=12;i++) months.push(year+'-'+String(i).padStart(2,'0'));
+  const y = year || config.year || new Date().getFullYear().toString();
+  const months = [];
+  for(let i=1;i<=12;i++) months.push(y+'-'+String(i).padStart(2,'0'));
   return months;
 }
 
@@ -2387,7 +2864,7 @@ function resetLeadForm(){
 function saveLead(){
   const name=document.getElementById('lf-name').value.trim();
   const phone=document.getElementById('lf-phone').value.trim();
-  if(!name||!phone){ showToast('Name and phone required'); return; }
+  if(!name){ showToast('Name is required'); return; }
   // Collect selected projects
   const selProjects=[...document.querySelectorAll('.proj-pill.active')].map(p=>p.dataset.val);
   const dateAddedVal = document.getElementById('lf-date-added')&&document.getElementById('lf-date-added').value || new Date().toISOString().slice(0,10);
@@ -2419,7 +2896,8 @@ function saveLead(){
     leads.unshift(lead); showToast('Lead added'); pushLeadToSheet(lead);
   }
   persist(LEADS_KEY,leads);
-  closeLeadModal(); renderPage(currentPage);
+  closeLeadModal();
+  try{ renderPage(currentPage); }catch(err){ console.error('renderPage error after saveLead:',err); renderOverview(); }
 }
 
 function deleteLead(){
@@ -2469,12 +2947,28 @@ function openSaleModal(id){
     document.getElementById('sf-project').value = s.project||'';
     document.getElementById('sf-unitno').value  = s.unitno||'';
     document.getElementById('sf-price').value   = s.price||'';
-    document.getElementById('sf-rebate').value  = s.rebate||'';
-    document.getElementById('sf-rate').value    = s.rate||config.rate||'';
-    document.getElementById('sf-date').value    = s.date||'';
-    document.getElementById('sf-status').value  = s.status||'booked';
+    // Restore nett price
+    const npLoadEl = document.getElementById('sf-nett-price');
+    if(npLoadEl && s.nettPrice) npLoadEl.value = s.nettPrice;
+    // Load discount rows from saved rebate string
+    resetDiscountRows();
+    if(s.rebateStr) loadDiscountRows(s.rebateStr);
+    else if(s.rebate && +s.rebate > 0){
+      // Legacy: just show as a flat rebate row
+      addDiscountRow('RM', +s.rebate);
+    }
+    document.getElementById('sf-rate').value    = s.rate||config.defaultRate||'';
+    // Normalize date to YYYY-MM-DD for the date input
+    const normDateVal = normSaleDate(s.date||'');
+    document.getElementById('sf-date').value = normDateVal;
+    // Normalize status (sheet may store display text like "Closing — Sign SPA")
+    document.getElementById('sf-status').value = normStatus(s.status||'booked');
     // Load my %, handle both old 'all'/'lead' strings and new numeric% strings
-    const savedPct = s.myrole ? (isNaN(parseFloat(s.myrole)) ? 100 : parseFloat(s.myrole)) : 100;
+    // myrole stored as "50%" → parseFloat = 50 (correct %)
+    // myrole stored as "0.5" (old decimal format) → parseFloat = 0.5 → convert to 50
+    let savedPct = s.myrole ? (isNaN(parseFloat(s.myrole)) ? 100 : parseFloat(s.myrole)) : 100;
+    if(savedPct > 0 && savedPct <= 1) savedPct = Math.round(savedPct * 100); // convert decimal to %
+    if(savedPct <= 0 || savedPct > 100) savedPct = 100; // safety clamp
     const pctElLoad = document.getElementById('sf-mypct');
     if(pctElLoad) pctElLoad.value = savedPct;
     document.getElementById('sf-notes').value   = s.notes||'';
@@ -2492,17 +2986,135 @@ function closeSaleModal(){ document.getElementById('sale-overlay').classList.rem
 function closeSaleOutside(e){ if(e.target.id==='sale-overlay') closeSaleModal(); }
 
 function resetSaleForm(){
-  ['sf-buyer','sf-phone','sf-price','sf-rebate','sf-date','sf-notes','sf-project','sf-unitno'].forEach(id=>{
+  resetDiscountRows();
+  ['sf-buyer','sf-phone','sf-price','sf-date','sf-notes','sf-project','sf-unitno'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.value='';
   });
   const sfStatus=document.getElementById('sf-status'); if(sfStatus) sfStatus.selectedIndex=0;
   const pctElR=document.getElementById('sf-mypct'); if(pctElR) pctElR.value=100;
   document.querySelectorAll('.pct-preset-btn').forEach(b=>b.classList.toggle('active',b.textContent==='100%'));
-  const sfRate=document.getElementById('sf-rate'); if(sfRate&&config.defaultRate) sfRate.value=config.defaultRate;
-  const rateEl = document.getElementById('sf-rate');
-  if(rateEl) rateEl.value = config.rate||'';
+  const sfRate=document.getElementById('sf-rate'); if(sfRate) sfRate.value=config.defaultRate||'';
+  const npEl=document.getElementById('sf-nett-price'); if(npEl) npEl.value='';
+  calcSaleComm();
+}
+
+// ═══════════════════════════════════
+// DISCOUNT / REBATE CALCULATOR
+// ═══════════════════════════════════
+let _nettManual = false; // user manually typed nett price
+
+function resetDiscountRows(){
+  _nettManual = false;
+  const el = document.getElementById('discount-rows');
+  if(el) el.innerHTML = '';
+  const rb = document.getElementById('sf-rebate');
+  if(rb) rb.value = '';
+  const np = document.getElementById('sf-nett-price');
+  if(np) np.value = '';
+  const rs = document.getElementById('rebate-summary');
+  if(rs){ rs.style.display='none'; rs.innerHTML=''; }
+}
+
+function addDiscountRow(type, value){
+  const container = document.getElementById('discount-rows');
+  if(!container) return;
+  const idx = container.children.length;
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:8px;';
+  row.innerHTML = `
+    <select onchange="recalcDiscounts()" style="padding:8px 10px;border-radius:10px;border:1.5px solid var(--border-md);background:rgba(0,0,0,0.03);font-family:var(--font);font-size:13px;width:80px;outline:none;">
+      <option value="pct"${(!type||type==='pct')?' selected':''}>%</option>
+      <option value="rm"${(type==='RM'||type==='rm')?' selected':''}>RM</option>
+    </select>
+    <input type="number" step="0.01" min="0" placeholder="${(!type||type==='pct')?'e.g. 10':'e.g. 5000'}" value="${value||''}"
+      oninput="recalcDiscounts()"
+      style="flex:1;padding:8px 12px;border-radius:10px;border:1.5px solid var(--border-md);background:rgba(0,0,0,0.03);font-family:var(--font);font-size:13px;outline:none;">
+    <button type="button" onclick="this.parentElement.remove();recalcDiscounts();"
+      style="width:28px;height:28px;border-radius:50%;border:none;background:rgba(0,0,0,0.06);color:var(--text-2);cursor:pointer;font-size:14px;flex-shrink:0;">×</button>`;
+  container.appendChild(row);
+  recalcDiscounts();
+}
+
+function loadDiscountRows(str){
+  // str format: "10%,5%,RM1000" etc
+  if(!str) return;
+  str.split(',').forEach(part=>{
+    part = part.trim();
+    if(part.endsWith('%'))       addDiscountRow('pct', parseFloat(part));
+    else if(part.startsWith('RM')) addDiscountRow('rm',  parseFloat(part.slice(2).replace(/,/g,'')));
+    else if(!isNaN(parseFloat(part))) addDiscountRow('rm', parseFloat(part));
+  });
+}
+
+function getDiscountStr(){
+  const rows = document.getElementById('discount-rows');
+  if(!rows||!rows.children.length) return '';
+  return [...rows.children].map(row=>{
+    const sel = row.querySelector('select');
+    const inp = row.querySelector('input');
+    if(!sel||!inp||!inp.value) return '';
+    return sel.value==='pct' ? inp.value+'%' : 'RM'+inp.value;
+  }).filter(Boolean).join(',');
+}
+
+function recalcDiscounts(){
+  if(_nettManual) return; // user typed nett manually — don't override
+  const spa = +document.getElementById('sf-price').value||0;
+  if(!spa){ return; }
+
+  const rows = document.getElementById('discount-rows');
+  let price = spa;
+  const steps = [];
+
+  if(rows && rows.children.length > 0){
+    [...rows.children].forEach((row, i) => {
+      const sel = row.querySelector('select');
+      const inp = row.querySelector('input');
+      if(!sel||!inp||!inp.value) return;
+      const val = +inp.value||0;
+      let deduct = 0;
+      if(sel.value==='pct'){
+        deduct = price * val / 100;
+        steps.push(`Disc ${i+1}: ${val}% = -${fmtRM(deduct)} → ${fmtRM(price-deduct)}`);
+      } else {
+        deduct = val;
+        steps.push(`Disc ${i+1}: -RM ${fmtRM(val)} → ${fmtRM(price-deduct)}`);
+      }
+      price -= deduct;
+    });
+  }
+
+  const totalRebate = spa - price;
+
+  // Update fields
+  const rbEl = document.getElementById('sf-rebate');
+  if(rbEl) rbEl.value = totalRebate.toFixed(2);
   const npEl = document.getElementById('sf-nett-price');
-  if(npEl) npEl.value = '';
+  if(npEl) npEl.value = price.toFixed(2);
+
+  // Show summary
+  const rs = document.getElementById('rebate-summary');
+  if(rs && steps.length > 0){
+    rs.style.display = '';
+    rs.innerHTML = steps.map(s=>`<div style="margin-bottom:2px;">📉 ${s}</div>`).join('')
+      + `<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-weight:700;">
+           Total Rebate: <span style="color:var(--red);">-${fmtRMExact(totalRebate)}</span> &nbsp;|&nbsp;
+           Nett Price: <span style="color:var(--blue);">${fmtRMExact(price)}</span>
+         </div>`;
+  } else if(rs){
+    rs.style.display = 'none';
+  }
+
+  calcSaleComm();
+}
+
+function onNettPriceEdit(){
+  // User manually typed nett price — set manual flag and recalc comm
+  _nettManual = true;
+  const np = +document.getElementById('sf-nett-price').value||0;
+  const spa = +document.getElementById('sf-price').value||0;
+  const rb = document.getElementById('sf-rebate');
+  if(rb && spa > 0) rb.value = Math.max(0, spa-np).toFixed(2);
   calcSaleComm();
 }
 
@@ -2513,11 +3125,10 @@ function setPctPreset(pct){
 }
 
 function calcSaleComm(){
-  const spa    = +document.getElementById('sf-price').value||0;
-  const rebate = +document.getElementById('sf-rebate').value||0;
-  const nettPrice = spa - rebate;
-  const npEl = document.getElementById('sf-nett-price');
-  if(npEl) npEl.value = nettPrice > 0 ? fmtRMExact(nettPrice) : '';
+  const spa = +document.getElementById('sf-price').value||0;
+  // Use nett price from input (user may have typed it manually or it's auto-calculated)
+  const npInput = document.getElementById('sf-nett-price');
+  const nettPrice = npInput && +npInput.value > 0 ? +npInput.value : (spa - (+document.getElementById('sf-rebate').value||0));
 
   const rateEl = document.getElementById('sf-rate');
   const rate   = rateEl && rateEl.value !== '' ? +rateEl.value/100 : 0.02;
@@ -2555,17 +3166,22 @@ function saveSale(){
   const price=document.getElementById('sf-price').value;
   if(!buyer){ showToast('Buyer name is required'); return; }
   if(!price){ showToast('SPA Price is required'); return; }
-  const saleRate  = +document.getElementById('sf-rate').value || config.rate || 2;
+  const saleRate  = +document.getElementById('sf-rate').value || +config.defaultRate || 2;
   const spaPrice  = +price;
   const rebate    = +document.getElementById('sf-rebate').value||0;
-  const nettPrice = spaPrice - rebate;
+  // Use manually entered nett price if available, else calculate
+  const npRaw     = +document.getElementById('sf-nett-price').value||0;
+  const nettPrice = npRaw > 0 ? npRaw : (spaPrice - rebate);
   const sst       = (+config.sst||8)/100;
   const gross     = nettPrice * (saleRate/100);
   const nettComm  = gross / (1+sst);
   const pctElSave = document.getElementById('sf-mypct');
-  const myPctSave = pctElSave ? Math.min(100,Math.max(0,+pctElSave.value||100)) : 100;
+  let myPctSave = pctElSave ? (+pctElSave.value) : 100;
+  if(!myPctSave || myPctSave <= 0) myPctSave = 100;       // empty/zero → default 100%
+  if(myPctSave > 0 && myPctSave <= 1) myPctSave = myPctSave * 100; // 0.5 → 50
+  myPctSave = Math.min(100, Math.max(0, myPctSave));
   const myrole    = myPctSave+'%';
-  const myComm    = nettComm * myPctSave / 100;
+  const myComm    = nettComm * (myPctSave / 100);
   const data={
     buyer,
     phone:     document.getElementById('sf-phone').value.trim(),
@@ -2573,29 +3189,44 @@ function saveSale(){
     unitno:    document.getElementById('sf-unitno').value.trim(),
     price:     spaPrice,
     rebate:    rebate,
+    rebateStr: getDiscountStr(),
     nettPrice: nettPrice,
     rate:      saleRate,
     gross:     gross,
     nettComm:  nettComm,
     myrole:    myrole,
     myComm:    myComm,
-    date:      document.getElementById('sf-date').value,
+    date:      document.getElementById('sf-date').value ||
+               (editSaleId ? (sales.find(x=>String(x.id)===String(editSaleId))||{}).date||'' : ''),
     status:    document.getElementById('sf-status').value,
     notes:     document.getElementById('sf-notes').value.trim(),
   };
   if(editSaleId){
     const i=sales.findIndex(x=>String(x.id)===String(editSaleId));
-    sales[i]={...sales[i],...data};
+    // Normalize date and status in the updated record
+    const updatedDate = data.date ? normSaleDate(data.date) : normSaleDate(sales[i].date||'');
+    sales[i]={...sales[i],...data, date: updatedDate, status: normStatus(data.status||sales[i].status||'booked')};
     showToast('Sale updated');
     pushSaleToSheet(sales[i]);
   } else {
-    const newSale={...data,id:String(Date.now()),createdAt:new Date().toISOString()};
+    const newSale={...data,
+      id:String(Date.now()),
+      date: data.date ? normSaleDate(data.date) : new Date().toISOString().slice(0,10),
+      status: normStatus(data.status||'booked'),
+      createdAt:new Date().toISOString()
+    };
     sales.unshift(newSale);
     showToast('Sale recorded 🎉');
     pushSaleToSheet(newSale);
   }
-  persist(SALES_KEY,sales);
-  closeSaleModal(); renderPage(currentPage);
+  // Normalize all & persist
+  sales = sales.map(cleanSale);
+  persist(SALES_KEY, sales);
+  closeSaleModal();
+  renderOverview();
+  if(currentPage==='sales') renderSales();
+  else if(currentPage==='allsales') renderAllSales();
+  else renderSales();
 }
 
 function deleteSale(){
@@ -2774,18 +3405,46 @@ async function debugSheet(){
   }
 }
 
-async function pushToSheet(item, type='lead'){
-  const url=getURL(); if(!url) return;
+function pushToSheet(item, type='lead'){
+  const url = getURL(); if(!url) return;
   try{
-    // no-cors required for Google Apps Script POST — response is opaque but request goes through
-    await fetch(url,{
-      method:'POST',
-      mode:'no-cors',
-      headers:{'Content-Type':'text/plain'}, // text/plain avoids preflight on GAS
-      body:JSON.stringify({...item, _type:type})
-    });
+    // Use hidden iframe + form POST — bypasses ALL CORS restrictions
+    // Works on every browser including Safari/iOS
+    const payload = JSON.stringify({...item, _type: type});
+
+    // Create hidden iframe target
+    const iframeId = '_gs_iframe_'+Date.now();
+    const iframe = document.createElement('iframe');
+    iframe.name = iframeId;
+    iframe.id   = iframeId;
+    iframe.style.cssText = 'display:none;width:0;height:0;border:none;position:absolute;left:-9999px;';
+    document.body.appendChild(iframe);
+
+    // Create form targeting the iframe
+    const form = document.createElement('form');
+    form.method  = 'POST';
+    form.action  = url;
+    form.target  = iframeId;
+    form.style.display = 'none';
+
+    // Add payload as hidden input
+    const input = document.createElement('input');
+    input.type  = 'hidden';
+    input.name  = 'payload';
+    input.value = payload;
+    form.appendChild(input);
+
+    document.body.appendChild(form);
+    form.submit();
+
+    // Clean up after 5 seconds
+    setTimeout(()=>{
+      try{ document.body.removeChild(form); }catch(e){}
+      try{ document.body.removeChild(iframe); }catch(e){}
+    }, 5000);
+
   }catch(e){
-    console.warn('Sheet push failed:',e.message);
+    console.warn('Sheet push failed:', e.message);
   }
 }
 
@@ -2796,21 +3455,17 @@ async function pushTargetToSheet(t){ await pushToSheet(t,'target'); }
 async function syncAllToSheet(){
   const url=getURL();
   if(!url){ showToast('No Sheet URL — check Settings'); return; }
-  showToast('Syncing all data...');
-  let ok=0, fail=0;
-  for(const l of leads){
-    try{ await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({...l,_type:'lead'})}); ok++; }
-    catch(e){ fail++; }
-  }
-  for(const s of sales){
-    try{ await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({...s,_type:'sale'})}); ok++; }
-    catch(e){ fail++; }
-  }
-  for(const t of targets){
-    try{ await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({...t,_type:'target'})}); ok++; }
-    catch(e){ fail++; }
-  }
-  showToast('Sync done — '+ok+' items sent');
+  showToast('Syncing — '+leads.length+' leads, '+sales.length+' sales...');
+  // Push all records using form-POST (CORS-free)
+  let count=0;
+  [...leads.map(l=>({...l,_type:'lead'})),
+   ...sales.map(s=>({...s,_type:'sale'})),
+   ...targets.map(t=>({...t,_type:'target'}))
+  ].forEach((item,i)=>{
+    setTimeout(()=>{ pushToSheet(item, item._type); count++; }, i*120);
+  });
+  const total=leads.length+sales.length+targets.length;
+  setTimeout(()=>showToast('✅ Synced '+total+' records to Sheet'), total*120+500);
 }
 
 function exportCSV(){
@@ -2830,12 +3485,23 @@ function clearAll(){
   const btn = document.querySelector('#settings-overlay .btn-danger');
   if(btn && btn.dataset.confirming === '1'){
     btn.dataset.confirming = '0';
-    leads=[];sales=[];persist(LEADS_KEY,leads);persist(SALES_KEY,sales);
+    leads=[];sales=[];targets=[];
+    persist(LEADS_KEY,leads);persist(SALES_KEY,sales);persist(TARGETS_KEY,targets);
     closeSettings(); renderPage(currentPage); showToast('All data cleared');
   } else {
-    if(btn){ btn.dataset.confirming='1'; btn.textContent='Confirm Clear All?'; }
+    if(btn){ btn.dataset.confirming='1'; btn.textContent='Confirm Clear?'; }
     setTimeout(()=>{ if(btn&&btn.dataset.confirming==='1'){ btn.dataset.confirming='0'; btn.textContent='Clear All Data'; }},3000);
   }
+}
+
+function clearLocalCache(){
+  // Wipe localStorage and reload fresh from Sheet
+  leads=[];sales=[];
+  persist(LEADS_KEY,leads);
+  persist(SALES_KEY,sales);
+  closeSettings();
+  showToast('Cache cleared — reloading from Sheet...');
+  setTimeout(()=>loadFromSheet(), 500);
 }
 
 // ═══════════════════════════════════
@@ -2843,7 +3509,14 @@ function clearAll(){
 // ═══════════════════════════════════
 function fmtRM(n){ if(!n) return 'RM 0'; if(n>=1000000) return 'RM '+(n/1000000).toFixed(2)+'M'; if(n>=1000) return 'RM '+(n/1000).toFixed(1)+'K'; return 'RM '+Math.round(n).toLocaleString(); }
 function fmtRMExact(n){ if(!n&&n!==0) return 'RM 0.00'; return 'RM '+Number(n).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2}); }
-function fmtDate(iso){ if(!iso) return ''; return new Date(iso).toLocaleDateString('en-MY',{day:'numeric',month:'short'}); }
+function fmtDate(iso){
+  if(!iso) return '';
+  try{
+    const n=normSaleDate(String(iso));
+    if(n) return new Date(n+'T00:00:00').toLocaleDateString('en-MY',{day:'numeric',month:'short',year:'numeric'});
+    return String(iso);
+  }catch(e){ return String(iso); }
+}
 function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function capFirst(s){ return s?s.charAt(0).toUpperCase()+s.slice(1):s; }
 // getSaleStatus moved to top of file — keep isClosing here as alias
@@ -2916,26 +3589,18 @@ async function loadFromSheet(){
     // ── Load Leads ──
     const lData = await fetchFromSheet(url, 'leads');
     if(lData && lData.result==='success' && Array.isArray(lData.data)){
-      // Sheet is source of truth — replace fully, no merging
-      // Only keep local leads that were added THIS session (not yet pushed)
-      // identified by numeric timestamp IDs (created locally after last sync)
-      const sheetIds = new Set(lData.data.map(r=>String(r.id||'')).filter(Boolean));
-      // Local leads not in sheet = added locally but not yet synced
-      const pendingLocal = leads.filter(l=>{
-        const lid = String(l.id||'');
-        return lid && !sheetIds.has(lid) && !lid.startsWith('gs_');
-      });
-      leads = [
-        ...lData.data.map(r=>({
-          ...r,
-          id:        String(r.id||'gs_'+Math.random().toString(36).slice(2)),
-          projects:  Array.isArray(r.projects)?r.projects:
-                     (typeof r.projects==='string'&&r.projects?r.projects.split(',').map(s=>s.trim()).filter(Boolean):[]),
-          heatScores:r.heatScores||{urgency:0,budget:0,decision:0,interest:0},
-          createdAt: r.createdAt||r.dateAdded||new Date().toISOString(),
-        })),
-        ...pendingLocal
-      ];
+      // Sheet is ALWAYS the source of truth — fully replace, no merging, no pendingLocal
+      // This prevents all duplicates. The form POST is fast enough that any
+      // newly added record will be in the sheet by the next page load.
+      leads = lData.data.map(r=>({
+        ...r,
+        id:        String(r.id||''),
+        projects:  Array.isArray(r.projects) ? r.projects :
+                   (typeof r.projects==='string' && r.projects ?
+                    r.projects.split(',').map(s=>s.trim()).filter(Boolean) : []),
+        heatScores: r.heatScores || {urgency:0,budget:0,decision:0,interest:0},
+        createdAt:  r.createdAt || r.dateAdded || '',
+      }));
       persist(LEADS_KEY, leads);
       loaded = true;
     }
@@ -2943,36 +3608,33 @@ async function loadFromSheet(){
     // ── Load Sales ──
     const sData = await fetchFromSheet(url, 'sales');
     if(sData && sData.result==='success' && Array.isArray(sData.data)){
-      const sheetIds = new Set(sData.data.map(r=>String(r.id||'')).filter(Boolean));
-      const pendingLocal = sales.filter(s=>{
-        const sid = String(s.id||'');
-        return sid && !sheetIds.has(sid) && !sid.startsWith('gs_');
-      });
-      sales = [
-        ...sData.data.map(r=>({
-          ...r,
-          id:       String(r.id||'gs_'+Math.random().toString(36).slice(2)),
-          price:    +(r.price||0),
-          rebate:   +(r.rebate||0),
-          nettPrice:+(r.nettPrice||0),
-          rate:     +(r.rate||0),
-          gross:    +(r.gross||0),
-          nettComm: +(r.nettComm||0),
-          myComm:   +(r.myComm||0),
-          createdAt:r.createdAt||r.date||new Date().toISOString(),
-        })),
-        ...pendingLocal
-      ];
+      // Same — fully replace from sheet, no local merging
+      sales = sData.data.map(r=>({
+        ...r,
+        id:       String(r.id||''),
+        status:   normStatus(r.status||'booked'),
+        price:    +(r.price||0),
+        rebate:   +(r.rebate||0),
+        nettPrice:+(r.nettPrice||0),
+        rate:     +(r.rate||0),
+        gross:    +(r.gross||0),
+        nettComm: +(r.nettComm||0),
+        myComm:   +(r.myComm||0),
+        createdAt: r.createdAt || r.date || '',
+      }));
       persist(SALES_KEY, sales);
       loaded = true;
     }
 
     if(loaded){
-      showToast('✅ Data loaded — '+leads.length+' leads, '+sales.length+' sales');
-      renderPage(currentPage);
+      showToast('✅ '+leads.length+' leads · '+sales.length+' sales loaded');
     } else {
-      showToast('⚠️ Sheet returned no data — check your Sheet URL');
+      // Sheet returned empty arrays — wipe stale localStorage
+      leads = []; sales = [];
+      persist(LEADS_KEY, leads); persist(SALES_KEY, sales);
+      showToast('Sheet is empty');
     }
+    renderPage(currentPage);
   } catch(e){
     console.warn('Sheet load error:', e.message);
     showToast('⚠️ Sheet load failed — using local data');
@@ -2983,6 +3645,15 @@ document.addEventListener('DOMContentLoaded',()=>{
   // Apply saved dark mode
   if(localStorage.getItem('propdesk_darkmode')==='1') applyDarkMode(true, false);
   updateSyncDot();
+  // Normalize ALL stale status/date values in localStorage before rendering
+  let changed = false;
+  sales = sales.map(s=>{
+    const ns = normStatus(s.status||'booked');
+    const nd = normSaleDate(s.date||'')||s.date||'';
+    if(ns!==s.status || nd!==s.date) changed=true;
+    return {...s, status:ns, date:nd, myComm:+(s.myComm||0)};
+  });
+  if(changed) persist(SALES_KEY, sales);
   renderOverview();
   // Auto-load from Sheet on startup
   loadFromSheet();
@@ -2991,6 +3662,401 @@ document.addEventListener('DOMContentLoaded',()=>{
   const _s=document.getElementById('lf-status');
   if(_s) _s.addEventListener('change',toggleTurnUpField);
 });
+
+// ═══════════════════════════════════════════════════════
+// FOLLOW-UP CENTER — COMPLETE MODULE
+// ═══════════════════════════════════════════════════════
+
+const FU_STATUSES = {
+  new:        { label:'New Lead',              color:'#6366f1', smart:{ unit:'hours', val:2 } },
+  contacted:  { label:'Contacted',             color:'#2563eb', smart:{ unit:'days',  val:2 } },
+  appointment:{ label:'Made Appointment',      color:'#7c3aed', smart:{ unit:'appt',  val:2 } }, // 2 days BEFORE appt
+  turnup:     { label:'Turned Up',             color:'#0891b2', smart:{ unit:'days',  val:2 } },
+  booked:     { label:'Booked',                color:'#16a34a', smart:{ unit:'days',  val:2 } },
+  signing:    { label:'Arrange for Signing',   color:'#ea580c', smart:{ unit:'sign',  val:3 } }, // 3 days BEFORE signing
+  cancelled:  { label:'Cancelled',             color:'#9ca3af', smart:null },
+};
+
+const PRIORITY_CFG = {
+  onfire:{ label:'🔥 On Fire', cls:'p-onfire', score:10 },
+  hot:   { label:'♨️ Hot',    cls:'p-hot',    score:7  },
+  warm:  { label:'🌤 Warm',   cls:'p-warm',   score:4  },
+  cold:  { label:'❄️ Cold',   cls:'p-cold',   score:0  },
+};
+
+let fuTab = 'today';
+let aiLead = null;
+let aiTone = 'professional';
+
+// ── Priority from heat score ──
+function getLeadPriority(l){
+  const t = Object.values(l.heatScores||{urgency:0,budget:0,decision:0,interest:0}).reduce((a,b)=>a+b,0);
+  if(t>=10) return 'onfire';
+  if(t>=7)  return 'hot';
+  if(t>=4)  return 'warm';
+  return 'cold';
+}
+
+// ── Smart follow-up date ──
+function getSmartFollowup(l){
+  // Manual date always wins
+  if(l.followup) return l.followup;
+
+  const cfg = FU_STATUSES[l.status||'new'];
+  if(!cfg||!cfg.smart) return null;
+  const rule = cfg.smart;
+
+  if(rule.unit==='appt'){
+    // Remind 2 days BEFORE appointment date
+    if(!l.turnupDate) return null;
+    const d = new Date(l.turnupDate);
+    d.setDate(d.getDate() - rule.val);
+    return d.toISOString().slice(0,10);
+  }
+  if(rule.unit==='sign'){
+    // Remind 3 days BEFORE signing date (stored in turnupDate for signing status)
+    const sigDate = l.signingDate||l.turnupDate;
+    if(!sigDate) return null;
+    const d = new Date(sigDate);
+    d.setDate(d.getDate() - rule.val);
+    return d.toISOString().slice(0,10);
+  }
+  if(rule.unit==='hours'){
+    // X hours after created
+    const base = new Date(l.createdAt||l.dateAdded||new Date());
+    base.setHours(base.getHours() + rule.val);
+    return base.toISOString().slice(0,10);
+  }
+  // days after created/dateAdded
+  const base = new Date(l.createdAt||l.dateAdded||new Date());
+  base.setDate(base.getDate() + rule.val);
+  return base.toISOString().slice(0,10);
+}
+
+// ── Days overdue (positive = overdue, 0 = today, negative = future) ──
+function daysDue(dateStr){
+  if(!dateStr) return -9999;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const due   = new Date(dateStr+'T00:00:00'); due.setHours(0,0,0,0);
+  return Math.round((today-due)/86400000);
+}
+
+function setFuTab(tab){
+  fuTab=tab;
+  ['today','overdue','upcoming','calendar'].forEach(t=>{
+    const b=document.getElementById('fu-tab-'+t);
+    if(b) b.classList.toggle('active',t===tab);
+  });
+  renderFollowup();
+}
+
+function renderFollowup(){
+  const today   = new Date().toISOString().slice(0,10);
+  const fPri    = (document.getElementById('fu-filter-priority')||{value:''}).value;
+  const fSt     = (document.getElementById('fu-filter-status')||{value:''}).value;
+
+  // Process leads
+  const processed = leads
+    .filter(l=>l.status!=='closed')
+    .map(l=>({
+      ...l,
+      priority : getLeadPriority(l),
+      nextFU   : getSmartFollowup(l),
+      daysOver : daysDue(getSmartFollowup(l)),
+    }))
+    .filter(l=>!fPri||l.priority===fPri)
+    .filter(l=>!fSt ||l.status===fSt);
+
+  const todayLeads    = processed.filter(l=>l.nextFU===today);
+  const overdueLeads  = processed.filter(l=>l.daysOver>0&&l.status!=='cancelled').sort((a,b)=>b.daysOver-a.daysOver);
+  const upcomingLeads = processed.filter(l=>l.daysOver<0&&l.status!=='cancelled').sort((a,b)=>new Date(a.nextFU)-new Date(b.nextFU));
+  const hotLeads      = leads.filter(l=>['onfire','hot'].includes(getLeadPriority(l)));
+  const weekAgo       = new Date(); weekAgo.setDate(weekAgo.getDate()-7);
+  const contactedWk   = leads.filter(l=>{
+    const d=new Date(l.createdAt||l.dateAdded||0);
+    return d>=weekAgo && l.status&&l.status!=='new'&&l.status!=='cancelled';
+  });
+
+  // ── KPI Cards ──
+  const kEl=document.getElementById('fu-kpis');
+  if(kEl) kEl.innerHTML=`
+    <div class="kpi-card" style="cursor:pointer;" onclick="setFuTab('today')">
+      <div class="kpi-top"><div class="kpi-icon" style="background:rgba(37,99,235,0.08)">📋</div></div>
+      <div class="kpi-val" style="color:var(--blue)">${todayLeads.length}</div>
+      <div class="kpi-label">Follow-up Today</div>
+    </div>
+    <div class="kpi-card" style="cursor:pointer;" onclick="setFuTab('overdue')">
+      <div class="kpi-top"><div class="kpi-icon" style="background:rgba(239,68,68,0.08)">⚠️</div></div>
+      <div class="kpi-val" style="color:var(--red)">${overdueLeads.length}</div>
+      <div class="kpi-label">Overdue Follow-ups</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top"><div class="kpi-icon" style="background:rgba(220,38,38,0.08)">🔥</div></div>
+      <div class="kpi-val" style="color:var(--red)">${hotLeads.length}</div>
+      <div class="kpi-label">Hot / On Fire Leads</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top"><div class="kpi-icon" style="background:var(--green-bg)">✅</div></div>
+      <div class="kpi-val" style="color:var(--green)">${contactedWk.length}</div>
+      <div class="kpi-label">Contacted This Week</div>
+    </div>`;
+
+  // Update sidebar badge
+  const badge=document.getElementById('followup-badge');
+  if(badge){ const u=todayLeads.length+overdueLeads.length; badge.textContent=u; badge.style.display=u>0?'':'none'; }
+
+  // ── Content ──
+  const el=document.getElementById('fu-content'); if(!el) return;
+  if(fuTab==='today')    { el.innerHTML=renderFuList(todayLeads,'Follow-up Today','📋','No follow-ups due today — great job! 🎉'); }
+  else if(fuTab==='overdue')  { el.innerHTML=renderOverdueSection(overdueLeads); }
+  else if(fuTab==='upcoming') { el.innerHTML=renderFuList(upcomingLeads,'Upcoming Follow-ups','📅','No upcoming follow-ups scheduled'); }
+  else if(fuTab==='calendar') { el.innerHTML=renderFuCalendar(processed); }
+}
+
+function fuStatusBadge(st){
+  const c=FU_STATUSES[st]||{label:st||'—',color:'#9ca3af'};
+  return `<span style="display:inline-block;padding:2px 9px;border-radius:980px;font-size:10px;font-weight:600;background:${c.color}18;color:${c.color};">${c.label}</span>`;
+}
+
+function fuPriBadge(p){
+  const c=PRIORITY_CFG[p]||PRIORITY_CFG.cold;
+  return `<span class="priority-pill ${c.cls}">${c.label}</span>`;
+}
+
+function renderFuCard(l){
+  const over=l.daysOver;
+  const borderCls=over>=30?'overdue-30':over>=14?'overdue-14':over>=7?'overdue-7':over>=0?'due-today':'';
+  const dueLabel=over>0
+    ?`<span style="color:var(--red);font-size:11px;font-weight:700;">⚠️ ${over}d overdue</span>`
+    :over===0
+    ?`<span style="color:var(--blue);font-size:11px;font-weight:700;">📋 Due today</span>`
+    :`<span style="color:var(--text-3);font-size:11px;">📅 ${l.nextFU||'Not set'}</span>`;
+
+  // Special date labels
+  let specialLabel='';
+  if(l.status==='appointment'&&l.turnupDate)
+    specialLabel=`<span style="font-size:11px;color:var(--purple);">🗓 Appt: ${l.turnupDate}</span>`;
+  if(l.status==='signing'&&(l.signingDate||l.turnupDate))
+    specialLabel=`<span style="font-size:11px;color:var(--orange);">✍️ Sign: ${l.signingDate||l.turnupDate}</span>`;
+
+  return `<div class="fu-card ${borderCls}" onclick="openLeadModal('${l.id}')">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:7px;flex-wrap:wrap;">
+          <strong style="font-size:14px;letter-spacing:-0.01em;">${esc(l.name)}</strong>
+          ${fuPriBadge(l.priority)}
+          ${fuStatusBadge(l.status||'new')}
+        </div>
+        <div style="font-size:12px;color:var(--text-2);margin-bottom:5px;display:flex;gap:12px;flex-wrap:wrap;">
+          ${l.phone?'<span>📱 '+esc(l.phone)+'</span>':''}
+          ${l.source?'<span>📣 '+esc(l.source)+'</span>':''}
+          ${(l.projects&&l.projects.length)?'<span>🏠 '+l.projects.join(', ')+'</span>':''}
+        </div>
+        ${l.notes?`<div style="font-size:12px;color:var(--text-3);margin-bottom:7px;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">"${esc(l.notes.slice(0,100))}${l.notes.length>100?'…':''}"</div>`:''}
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          ${dueLabel}
+          ${specialLabel}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+        <button onclick="event.stopPropagation();openAIModal('${l.id}')"
+          style="padding:6px 14px;border-radius:980px;border:1.5px solid var(--blue);background:transparent;color:var(--blue);font-size:11px;font-weight:700;cursor:pointer;font-family:var(--font);white-space:nowrap;">
+          🤖 AI Msg
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderFuList(list,title,icon,empty){
+  if(!list.length) return `<div style="text-align:center;padding:52px;color:var(--text-3);font-size:14px;">${icon} ${empty}</div>`;
+  return `<div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.06em;">${icon} ${title} · ${list.length}</div>`
+    +list.map(renderFuCard).join('');
+}
+
+function renderOverdueSection(list){
+  if(!list.length) return `<div style="text-align:center;padding:52px;color:var(--text-3);font-size:14px;">✅ No overdue follow-ups — you are on top of it!</div>`;
+  const g30 =list.filter(l=>l.daysOver>=30);
+  const g14 =list.filter(l=>l.daysOver>=14&&l.daysOver<30);
+  const g7  =list.filter(l=>l.daysOver>=7 &&l.daysOver<14);
+  const gRec=list.filter(l=>l.daysOver<7);
+  let h='';
+  const sec=(grp,label,color,bg)=>grp.length?`
+    <div style="padding:10px 14px;border-radius:10px;background:${bg};margin-bottom:10px;margin-top:${h?'20px':'0'};">
+      <span style="font-size:12px;font-weight:700;color:${color};">${label} · ${grp.length} lead${grp.length!==1?'s':''}</span>
+    </div>`+grp.map(renderFuCard).join(''):'';
+  h+=sec(g30,'🔴 30+ days overdue','#dc2626','rgba(153,27,27,0.08)');
+  h+=sec(g14,'🟠 14–30 days overdue','#ef4444','rgba(239,68,68,0.07)');
+  h+=sec(g7, '🟡 7–14 days overdue','#f97316','rgba(249,115,22,0.07)');
+  h+=sec(gRec,'🔵 1–7 days overdue','#2563eb','rgba(37,99,235,0.06)');
+  return h;
+}
+
+function renderFuCalendar(processed){
+  const now=new Date();
+  const year=now.getFullYear(), month=now.getMonth();
+  const todayStr=now.toISOString().slice(0,10);
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const firstDay=new Date(year,month,1).getDay();
+  // Group by date
+  const byDate={};
+  processed.forEach(l=>{
+    const d=l.nextFU||'';
+    if(d.startsWith(`${year}-${String(month+1).padStart(2,'0')}`)){
+      (byDate[d]=byDate[d]||[]).push(l);
+    }
+  });
+  const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let h=`<div style="font-size:15px;font-weight:700;letter-spacing:-0.01em;margin-bottom:16px;">${now.toLocaleDateString('en-MY',{month:'long',year:'numeric'})}</div>`;
+  h+=`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px;">`+dayNames.map(d=>`<div style="text-align:center;font-size:10px;font-weight:700;color:var(--text-3);padding:6px 0;">${d}</div>`).join('')+'</div>';
+  h+=`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">`;
+  for(let i=0;i<firstDay;i++) h+=`<div style="min-height:72px;"></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const ds=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dl=byDate[ds]||[];
+    const isT=ds===todayStr;
+    const hasl=dl.length>0;
+    h+=`<div onclick="fuCalDayClick('${ds}')" style="min-height:72px;border-radius:10px;border:1.5px solid ${isT?'var(--blue)':hasl?'var(--orange)':'var(--border)'};padding:6px 8px;background:${isT?'var(--blue-bg)':hasl?'rgba(251,146,60,0.04)':'var(--surface)'};cursor:${hasl||isT?'pointer':'default'};transition:all 0.15s;">
+      <div style="font-size:12px;font-weight:700;color:${isT?'var(--blue)':'var(--text-2)'};">${d}</div>
+      ${dl.slice(0,3).map(l=>{
+        const p=l.priority;
+        const clr=p==='onfire'?'#dc2626':p==='hot'?'#f97316':p==='warm'?'#d97706':'#2563eb';
+        return `<div style="font-size:10px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${clr};">• ${esc(l.name)}</div>`;
+      }).join('')}
+      ${dl.length>3?`<div style="font-size:9px;color:var(--text-3);">+${dl.length-3} more</div>`:''}
+    </div>`;
+  }
+  h+=`</div>`;
+  h+=`<div style="margin-top:16px;display:flex;gap:20px;font-size:11px;color:var(--text-3);flex-wrap:wrap;">
+    <span style="display:flex;align-items:center;gap:5px;"><span style="width:8px;height:8px;border-radius:50%;background:#dc2626;display:inline-block;"></span>On Fire</span>
+    <span style="display:flex;align-items:center;gap:5px;"><span style="width:8px;height:8px;border-radius:50%;background:#f97316;display:inline-block;"></span>Hot</span>
+    <span style="display:flex;align-items:center;gap:5px;"><span style="width:8px;height:8px;border-radius:50%;background:#d97706;display:inline-block;"></span>Warm</span>
+    <span style="display:flex;align-items:center;gap:5px;"><span style="width:8px;height:8px;border-radius:50%;background:#2563eb;display:inline-block;"></span>Cold</span>
+  </div>`;
+  return h;
+}
+
+function fuCalDayClick(ds){
+  const processed=leads.map(l=>({...l,nextFU:getSmartFollowup(l)}));
+  const dl=processed.filter(l=>l.nextFU===ds);
+  if(!dl.length) return;
+  showToast(dl.length+' follow-up'+(dl.length!==1?'s':'')+' on '+ds+': '+dl.map(l=>l.name).join(', '));
+}
+
+// ── AI Follow-up Assistant ──
+function openAIModal(leadId){
+  aiLead=leads.find(l=>String(l.id)===String(leadId));
+  if(!aiLead){showToast('Lead not found');return;}
+  aiTone='professional';
+  ['professional','friendly','urgent','bm'].forEach(t=>{
+    const b=document.getElementById('ai-tone-'+t);if(b)b.classList.toggle('active',t===aiTone);
+  });
+  const infoEl=document.getElementById('ai-lead-info');
+  const cfg=FU_STATUSES[aiLead.status||'new']||{label:'New Lead'};
+  const nextFU=getSmartFollowup(aiLead);
+  const dOver=daysDue(nextFU);
+  const overText=dOver>0?`⚠️ ${dOver} days overdue`:dOver===0?'📋 Due today':`📅 Next: ${nextFU||'Not set'}`;
+  if(infoEl)infoEl.innerHTML=`
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <strong style="font-size:14px;">${esc(aiLead.name)}</strong>
+      ${fuStatusBadge(aiLead.status||'new')}
+      ${fuPriBadge(getLeadPriority(aiLead))}
+    </div>
+    <div style="font-size:12px;color:var(--text-2);line-height:1.8;">
+      ${aiLead.phone?'📱 '+esc(aiLead.phone)+'<br>':''}
+      ${aiLead.source?'📣 Source: '+esc(aiLead.source)+'<br>':''}
+      ${(aiLead.projects||[]).length?'🏠 '+aiLead.projects.join(', ')+'<br>':''}
+      ${overText}
+      ${aiLead.notes?'<br>📝 "'+esc(aiLead.notes.slice(0,120))+'"':''}
+    </div>`;
+  document.getElementById('ai-msg-box').style.display='none';
+  document.getElementById('ai-loading').style.display='none';
+  document.getElementById('ai-followup-overlay').classList.add('open');
+  generateAIMessage();
+}
+
+function closeAIModal(){document.getElementById('ai-followup-overlay').classList.remove('open');aiLead=null;}
+
+function setAITone(tone){
+  aiTone=tone;
+  ['professional','friendly','urgent','bm'].forEach(t=>{
+    const b=document.getElementById('ai-tone-'+t);if(b)b.classList.toggle('active',t===tone);
+  });
+  generateAIMessage();
+}
+
+async function generateAIMessage(){
+  if(!aiLead)return;
+  const loadEl=document.getElementById('ai-loading');
+  const msgEl=document.getElementById('ai-msg-box');
+  if(loadEl)loadEl.style.display='';
+  if(msgEl)msgEl.style.display='none';
+
+  const cfg=FU_STATUSES[aiLead.status||'new']||{label:'New Lead'};
+  const pri=getLeadPriority(aiLead);
+  const nextFU=getSmartFollowup(aiLead);
+  const dOver=daysDue(nextFU);
+  const overCtx=dOver>0?`This follow-up is ${dOver} days overdue.`:dOver===0?'Follow-up is due today.':nextFU?`Follow-up scheduled for ${nextFU}.`:'No follow-up date set.';
+
+  const toneGuide={
+    professional:'Professional and polished — business tone, respectful',
+    friendly:'Warm, casual and friendly like a trusted friend',
+    urgent:'Create gentle urgency without being pushy',
+    bm:'Write in Bahasa Malaysia, conversational and friendly',
+  };
+
+  const prompt=`You are an expert Malaysian real estate sales agent assistant. Write a short WhatsApp follow-up message.
+
+Lead Info:
+- Name: ${aiLead.name}
+- Status: ${cfg.label}
+- Priority: ${pri}
+- Source: ${aiLead.source||'Unknown'}
+- Projects interested: ${(aiLead.projects||[]).join(', ')||'Not specified'}
+- Previous notes: ${aiLead.notes||'None'}
+- ${overCtx}
+${aiLead.status==='appointment'&&aiLead.turnupDate?`- Appointment date: ${aiLead.turnupDate}`:''}
+${aiLead.status==='signing'?(aiLead.signingDate||aiLead.turnupDate)?`- Signing date: ${aiLead.signingDate||aiLead.turnupDate}`:'':''}
+
+Tone: ${toneGuide[aiTone]||toneGuide.professional}
+Format: Short WhatsApp message, 3-5 sentences max. Natural, no robotic language.
+${aiTone==='bm'?'Language: Bahasa Malaysia only':'Language: English, can add some Malay words naturally'}
+
+Write ONLY the message. No subject line, no explanation.`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:300,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await res.json();
+    const msg=data.content?.[0]?.text||'Unable to generate message.';
+    if(loadEl)loadEl.style.display='none';
+    if(msgEl){msgEl.textContent=msg;msgEl.style.display='';}
+  }catch(e){
+    if(loadEl)loadEl.style.display='none';
+    if(msgEl){msgEl.textContent='Error: '+e.message;msgEl.style.display='';}
+  }
+}
+
+function copyAIMsg(){
+  const t=document.getElementById('ai-msg-box').textContent;
+  if(!t)return;
+  navigator.clipboard.writeText(t).then(()=>showToast('✅ Message copied!'));
+}
+
+function openWAFromAI(){
+  if(!aiLead)return;
+  const msg=document.getElementById('ai-msg-box').textContent;
+  const ph=(aiLead.phone||'').replace(/\D/g,'');
+  const num=ph.startsWith('0')?'6'+ph:ph;
+  if(!num){showToast('No phone number for this lead');return;}
+  window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`,'_blank');
+}
+
+// Update badge whenever overview loads
+const _origOverviewFn = window.renderOverview;
 </script>
 </div><!-- end main-wrap -->
 </body>
