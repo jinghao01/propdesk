@@ -892,9 +892,454 @@ body::before {
 .cal-day.has-leads { border-color:var(--orange); }
 .cal-dot { width:6px;height:6px;border-radius:50%;display:inline-block;margin:1px; }
 .ai-msg-box { background:linear-gradient(140deg,rgba(37,99,235,0.06),rgba(124,58,237,0.06));border:1.5px solid rgba(37,99,235,0.15);border-radius:var(--r-lg);padding:16px 18px;font-size:13px;line-height:1.7;color:var(--text);white-space:pre-wrap; }
+
+/* ══════════════════════════════════
+   ROOM SWITCHER
+══════════════════════════════════ */
+.room-switcher {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 52px;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10,10,8,0.96);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  gap: 8px;
+}
+.room-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 20px;
+  border-radius: 980px;
+  border: 1.5px solid rgba(255,255,255,0.1);
+  background: transparent;
+  color: rgba(255,255,255,0.4);
+  font-family: var(--font);
+  font-size: 12px; font-weight: 600;
+  cursor: pointer;
+  transition: all 0.22s;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.room-btn:hover { border-color: rgba(255,255,255,0.25); color: rgba(255,255,255,0.75); }
+.room-btn.active {
+  background: linear-gradient(135deg, rgba(37,99,235,0.22), rgba(124,58,237,0.18));
+  border-color: rgba(99,179,237,0.45);
+  color: #fff;
+  box-shadow: 0 0 20px rgba(37,99,235,0.2);
+}
+.room-divider {
+  width: 1px; height: 20px;
+  background: rgba(255,255,255,0.1);
+  margin: 0 4px;
+}
+.room-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  display: inline-block; flex-shrink: 0;
+}
+.room-dot.r1 { background: #4ade80; box-shadow: 0 0 6px rgba(74,222,128,0.6); }
+.room-dot.r2 { background: #63b3ed; box-shadow: 0 0 6px rgba(99,179,237,0.6); animation: rpulse 2s infinite; }
+@keyframes rpulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+.room-badge {
+  background: rgba(252,129,129,0.2);
+  color: #f87171;
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 10px; font-weight: 700;
+}
+
+/* Shift existing layout down for switcher bar */
+body { padding-top: 52px; }
+.sidebar { top: 52px; }
+.topbar { top: 52px; }
+
+/* Room containers */
+.room { display: none; }
+.room.active { display: contents; }
+
+/* ══════════════════════════════════
+   ROOM 2 — AI COMMAND CENTER
+══════════════════════════════════ */
+#room2-wrap {
+  display: none;
+  margin-left: var(--sidebar-w);
+  min-height: calc(100vh - 52px);
+  background: #080c14;
+  color: #e2e8f0;
+  font-family: var(--font);
+  position: relative;
+  z-index: 1;
+}
+#room2-wrap.active { display: block; }
+
+/* Room 2 sidebar override (reuse sidebar, just restyle for dark) */
+body.room2-active .sidebar { background: rgba(5,8,16,0.98); }
+body.room2-active .topbar { background: rgba(8,12,20,0.92); border-color: rgba(255,255,255,0.06); }
+body.room2-active .topbar-page-title { color: #e2e8f0; }
+body.room2-active .btn-secondary { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.7); border-color: rgba(255,255,255,0.1); }
+body.room2-active .btn-primary { background: linear-gradient(135deg,#2563eb,#7c3aed); }
+
+/* AI Room variables */
+#room2-wrap {
+  --ai-glass: rgba(255,255,255,0.04);
+  --ai-glass2: rgba(255,255,255,0.07);
+  --ai-border: rgba(255,255,255,0.08);
+  --ai-border2: rgba(99,179,237,0.3);
+  --ai-blue: #63b3ed;
+  --ai-blue2: #4299e1;
+  --ai-purple: #b794f4;
+  --ai-green: #68d391;
+  --ai-amber: #f6ad55;
+  --ai-red: #fc8181;
+  --ai-teal: #4fd1c7;
+  --ai-pink: #f687b3;
+  --ai-text: #e2e8f0;
+  --ai-text2: #94a3b8;
+  --ai-text3: #64748b;
+}
+
+.ai-page { display: none; padding: 28px 32px; max-width: 1300px; margin: 0 auto; }
+.ai-page.active { display: block; animation: pageReveal 0.3s cubic-bezier(0.16,1,0.3,1) both; }
+
+/* AI Nav (Room 2 uses topbar for page title + Room 2 sidebar nav) */
+.ai-nav-tabs {
+  display: flex; gap: 4px; margin-left: 20px;
+}
+.ai-nav-btn {
+  padding: 6px 14px; border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255,255,255,0.35);
+  font-family: var(--font); font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all 0.18s; white-space: nowrap;
+}
+.ai-nav-btn:hover { color: rgba(255,255,255,0.65); background: rgba(255,255,255,0.05); }
+.ai-nav-btn.active { background: rgba(99,179,237,0.12); border-color: rgba(99,179,237,0.25); color: #63b3ed; }
+
+/* Glass cards */
+.ai-card {
+  background: var(--ai-glass);
+  border: 1px solid var(--ai-border);
+  border-radius: 16px;
+  padding: 18px;
+  transition: border-color 0.2s;
+}
+.ai-card:hover { border-color: rgba(99,179,237,0.2); }
+.ai-card-title {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--ai-text3);
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 6px;
+}
+.ai-card-title span { font-size: 14px; }
+
+/* AI Summary Banner */
+.ai-briefing {
+  background: linear-gradient(135deg, rgba(37,99,235,0.1), rgba(124,58,237,0.08));
+  border: 1px solid rgba(99,179,237,0.25);
+  border-radius: 18px;
+  padding: 20px 24px;
+  margin-bottom: 18px;
+  position: relative; overflow: hidden;
+}
+.ai-briefing::before {
+  content: '';
+  position: absolute; right: -80px; top: -80px;
+  width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(37,99,235,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.ai-briefing-header {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 10px;
+}
+.ai-live-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #68d391;
+  animation: rpulse 2s infinite;
+  box-shadow: 0 0 8px rgba(104,211,145,0.5);
+}
+.ai-live-label { font-size: 10px; font-weight: 700; color: #68d391; text-transform: uppercase; letter-spacing: 0.08em; }
+.ai-briefing-time { margin-left: auto; font-size: 11px; color: var(--ai-text3); }
+.ai-briefing-text { font-size: 13px; color: var(--ai-text2); line-height: 1.65; }
+.ai-briefing-text strong { color: #63b3ed; font-weight: 500; }
+
+/* KPI strip */
+.ai-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+.ai-kpi {
+  background: var(--ai-glass);
+  border: 1px solid var(--ai-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  position: relative; overflow: hidden;
+  transition: all 0.22s; cursor: default;
+}
+.ai-kpi:hover { transform: translateY(-2px); border-color: rgba(99,179,237,0.3); }
+.ai-kpi::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px; border-radius: 14px 14px 0 0;
+}
+.ai-kpi.bl::before { background: linear-gradient(90deg, #4299e1, #9f7aea); }
+.ai-kpi.gr::before { background: linear-gradient(90deg, #68d391, #4fd1c7); }
+.ai-kpi.am::before { background: linear-gradient(90deg, #f6ad55, #ed8936); }
+.ai-kpi.rd::before { background: linear-gradient(90deg, #fc8181, #f687b3); }
+.ai-kpi.pu::before { background: linear-gradient(90deg, #b794f4, #f687b3); }
+.ai-kpi-label { font-size: 11px; color: var(--ai-text3); margin-bottom: 6px; }
+.ai-kpi-val { font-size: 26px; font-weight: 800; letter-spacing: -0.04em; color: #e2e8f0; }
+.ai-kpi-val.bl { color: #63b3ed; }
+.ai-kpi-val.gr { color: #68d391; }
+.ai-kpi-val.am { color: #f6ad55; }
+.ai-kpi-val.rd { color: #fc8181; }
+.ai-kpi-val.pu { color: #b794f4; }
+.ai-kpi-sub { font-size: 11px; color: var(--ai-text3); margin-top: 4px; }
+.ai-kpi-sub.up { color: #68d391; }
+.ai-kpi-sub.dn { color: #fc8181; }
+
+/* Grid layouts */
+.ai-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.ai-three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+/* Lead items */
+.ai-lead-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ai-border);
+}
+.ai-lead-item:last-child { border-bottom: none; }
+.ai-lead-av {
+  width: 36px; height: 36px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.ai-lead-av.hot { background: rgba(252,129,129,0.15); color: #fc8181; }
+.ai-lead-av.warm { background: rgba(246,173,85,0.15); color: #f6ad55; }
+.ai-lead-av.cold { background: rgba(99,179,237,0.15); color: #63b3ed; }
+.ai-lead-info { flex: 1; min-width: 0; }
+.ai-lead-name { font-size: 13px; font-weight: 600; color: #e2e8f0; }
+.ai-lead-detail { font-size: 11px; color: var(--ai-text3); margin-top: 2px; }
+.ai-heat-badge {
+  font-size: 11px; font-weight: 700;
+  padding: 2px 9px; border-radius: 980px;
+}
+.ai-heat-badge.hot { background: rgba(252,129,129,0.15); color: #fc8181; }
+.ai-heat-badge.warm { background: rgba(246,173,85,0.15); color: #f6ad55; }
+.ai-heat-badge.cold { background: rgba(99,179,237,0.15); color: #63b3ed; }
+.ai-act-btn {
+  width: 30px; height: 30px;
+  background: var(--ai-glass2);
+  border: 1px solid var(--ai-border);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 14px;
+  transition: all 0.18s;
+}
+.ai-act-btn:hover { background: rgba(99,179,237,0.15); border-color: var(--ai-border2); }
+
+/* Mini bars */
+.ai-mini-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ai-mini-label { font-size: 11px; color: var(--ai-text2); width: 80px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-mini-track { flex: 1; background: var(--ai-glass2); border-radius: 4px; height: 6px; overflow: hidden; }
+.ai-mini-fill { height: 100%; border-radius: 4px; transition: width 0.6s; }
+.ai-mini-val { font-size: 11px; color: var(--ai-text3); width: 36px; text-align: right; flex-shrink: 0; }
+
+/* Follow-up items */
+.ai-fu-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px; background: var(--ai-glass);
+  border: 1px solid var(--ai-border);
+  border-radius: 10px; margin-bottom: 8px;
+  transition: all 0.18s; cursor: pointer;
+}
+.ai-fu-item:hover { border-color: rgba(99,179,237,0.25); background: var(--ai-glass2); }
+.ai-pri-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 3px; flex-shrink: 0; }
+.ai-pri-dot.hi { background: #fc8181; box-shadow: 0 0 6px rgba(252,129,129,0.5); }
+.ai-pri-dot.md { background: #f6ad55; box-shadow: 0 0 6px rgba(246,173,85,0.4); }
+.ai-pri-dot.lo { background: #63b3ed; box-shadow: 0 0 5px rgba(99,179,237,0.4); }
+.ai-fu-name { font-size: 13px; font-weight: 600; color: #e2e8f0; }
+.ai-fu-action { font-size: 11px; color: var(--ai-text3); margin-top: 2px; }
+.ai-fu-time { font-size: 10px; color: var(--ai-text3); margin-top: 4px; }
+.ai-check-btn {
+  width: 28px; height: 28px; border-radius: 7px;
+  border: 1px solid var(--ai-border);
+  background: transparent; display: flex; align-items: center;
+  justify-content: center; cursor: pointer;
+  font-size: 13px; color: var(--ai-text3);
+  transition: all 0.18s; flex-shrink: 0;
+}
+.ai-check-btn:hover { background: rgba(104,211,145,0.15); border-color: rgba(104,211,145,0.4); color: #68d391; }
+
+/* AI message box */
+.ai2-msg-box {
+  background: linear-gradient(135deg, rgba(183,148,244,0.06), rgba(99,179,237,0.06));
+  border: 1px solid rgba(183,148,244,0.2);
+  border-radius: 12px; padding: 14px;
+  margin-bottom: 10px;
+}
+.ai2-msg-to { font-size: 11px; color: var(--ai-text3); margin-bottom: 6px; }
+.ai2-msg-to strong { color: #b794f4; }
+.ai2-msg-text { font-size: 12.5px; color: var(--ai-text2); line-height: 1.65; }
+.ai2-btn-row { display: flex; gap: 6px; margin-top: 10px; }
+.ai2-btn {
+  padding: 5px 12px; border-radius: 7px;
+  font-size: 11px; font-weight: 600;
+  cursor: pointer; border: 1px solid;
+  transition: all 0.18s; font-family: var(--font);
+}
+.ai2-btn-primary { background: linear-gradient(135deg, #4299e1, #9f7aea); border-color: transparent; color: #fff; }
+.ai2-btn-primary:hover { opacity: 0.85; }
+.ai2-btn-secondary { background: var(--ai-glass); border-color: var(--ai-border); color: var(--ai-text2); }
+.ai2-btn-secondary:hover { background: var(--ai-glass2); color: #e2e8f0; }
+
+/* Recovery */
+.ai-recovery-item {
+  padding: 12px; background: var(--ai-glass);
+  border: 1px solid var(--ai-border);
+  border-radius: 10px; margin-bottom: 10px;
+}
+
+/* Tiktok stats */
+.ai-stat-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 0; border-bottom: 1px solid var(--ai-border);
+}
+.ai-stat-row:last-child { border-bottom: none; }
+.ai-stat-label { font-size: 12px; color: var(--ai-text2); }
+.ai-stat-val { font-size: 13px; font-weight: 600; color: #e2e8f0; }
+
+/* Commission card */
+.ai-comm-card {
+  background: linear-gradient(135deg, rgba(104,211,145,0.08), rgba(79,209,199,0.08));
+  border: 1px solid rgba(104,211,145,0.25);
+  border-radius: 14px; padding: 16px;
+  text-align: center;
+}
+.ai-comm-val { font-size: 32px; font-weight: 800; color: #68d391; letter-spacing: -1px; }
+.ai-comm-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ai-text3); margin-bottom: 4px; }
+.ai-comm-sub { font-size: 11px; color: var(--ai-text3); margin-top: 4px; }
+.ai-comm-bar { background: var(--ai-glass); border-radius: 4px; height: 6px; margin-top: 10px; overflow: hidden; }
+.ai-comm-fill { height: 100%; background: linear-gradient(90deg, #68d391, #4fd1c7); border-radius: 4px; transition: width 1s; }
+
+/* Chips */
+.ai-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 11px; border-radius: 20px;
+  font-size: 11px; font-weight: 600; border: 1px solid;
+  cursor: pointer; transition: all 0.18s;
+}
+.ai-chip:hover { transform: scale(1.04); }
+.ai-chip.hot { background: rgba(252,129,129,0.1); border-color: rgba(252,129,129,0.3); color: #fc8181; }
+.ai-chip.warm { background: rgba(246,173,85,0.1); border-color: rgba(246,173,85,0.3); color: #f6ad55; }
+.ai-chip.ai2 { background: rgba(183,148,244,0.1); border-color: rgba(183,148,244,0.3); color: #b794f4; }
+.ai-chip.blue { background: rgba(99,179,237,0.1); border-color: rgba(99,179,237,0.3); color: #63b3ed; }
+
+/* Floating AI assistant */
+.ai-float {
+  position: fixed; bottom: 24px; right: 24px; z-index: 500;
+}
+.ai-float-btn {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, #4299e1, #9f7aea);
+  border-radius: 50%; border: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; cursor: pointer;
+  box-shadow: 0 0 30px rgba(99,179,237,0.45);
+  transition: all 0.28s;
+}
+.ai-float-btn:hover { transform: scale(1.1); box-shadow: 0 0 40px rgba(99,179,237,0.65); }
+.ai-float-popup {
+  position: absolute; bottom: 64px; right: 0;
+  width: 260px;
+  background: #0d1420;
+  border: 1px solid rgba(99,179,237,0.25);
+  border-radius: 16px; padding: 16px;
+  display: none;
+}
+.ai-float-popup.open { display: block; animation: pageReveal 0.2s ease; }
+.ai-float-popup-title { font-size: 12px; font-weight: 700; color: #63b3ed; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.ai-float-item {
+  padding: 9px 10px; background: var(--ai-glass);
+  border-radius: 8px; margin-bottom: 6px;
+  font-size: 12px; color: var(--ai-text2);
+  cursor: pointer; transition: all 0.18s;
+  border: 1px solid transparent;
+}
+.ai-float-item:hover { background: var(--ai-glass2); border-color: var(--ai-border2); color: #e2e8f0; }
+
+/* AI toast */
+.ai-toast {
+  position: fixed; top: 64px; right: 20px;
+  background: #0d1420;
+  border: 1px solid rgba(104,211,145,0.35);
+  border-radius: 12px; padding: 11px 16px;
+  min-width: 250px; z-index: 9999;
+  display: none; align-items: center; gap: 10px;
+  font-size: 12.5px; color: #e2e8f0;
+}
+.ai-toast.show { display: flex; animation: pageReveal 0.28s ease; }
+
+/* section header */
+.ai-sec-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.ai-sec-title { font-size: 13px; font-weight: 700; color: #e2e8f0; }
+.ai-see-all { font-size: 11px; color: #63b3ed; cursor: pointer; }
+.ai-see-all:hover { text-decoration: underline; }
+
+/* Performance bars */
+.ai-perf-bar-row { margin-bottom: 12px; }
+.ai-perf-bar-hdr { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 12px; }
+.ai-perf-bar-label { color: var(--ai-text2); }
+.ai-perf-bar-val { font-weight: 600; }
+.ai-perf-bar-bg { background: var(--ai-glass2); border-radius: 4px; height: 6px; overflow: hidden; }
+.ai-perf-bar-fill { height: 100%; border-radius: 4px; transition: width 0.8s; }
+
+/* News items */
+.ai-news-item { padding: 10px 0; border-bottom: 1px solid var(--ai-border); }
+.ai-news-item:last-child { border-bottom: none; }
+.ai-news-tag {
+  display: inline-block; font-size: 10px; font-weight: 700;
+  padding: 2px 8px; border-radius: 10px; margin-bottom: 5px;
+}
+.ai-news-tag.hot { background: rgba(252,129,129,0.15); color: #fc8181; }
+.ai-news-tag.new { background: rgba(104,211,145,0.15); color: #68d391; }
+.ai-news-tag.upd { background: rgba(99,179,237,0.15); color: #63b3ed; }
+.ai-news-tag.inv { background: rgba(183,148,244,0.15); color: #b794f4; }
+.ai-news-title { font-size: 12.5px; font-weight: 600; color: #e2e8f0; margin-bottom: 3px; }
+.ai-news-meta { font-size: 11px; color: var(--ai-text3); }
+
+/* Responsive */
+@media(max-width:1100px){
+  .ai-kpi-grid { grid-template-columns: repeat(2,1fr); }
+  .ai-two-col { grid-template-columns: 1fr; }
+  .ai-three-col { grid-template-columns: 1fr 1fr; }
+}
+@media(max-width:768px){
+  #room2-wrap { margin-left: 0; }
+  .ai-page { padding: 16px; }
+  .ai-kpi-grid { grid-template-columns: 1fr 1fr; }
+  .ai-three-col { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
+
+<!-- ROOM SWITCHER BAR -->
+<div class="room-switcher" id="room-switcher">
+  <button class="room-btn active" id="rbtn-1" onclick="switchRoom(1)">
+    <span class="room-dot r1"></span>
+    Leads & Sales
+  </button>
+  <div class="room-divider"></div>
+  <button class="room-btn" id="rbtn-2" onclick="switchRoom(2)">
+    <span class="room-dot r2"></span>
+    AI Command Center
+    <span class="room-badge" id="ai-room-badge" style="display:none">3</span>
+  </button>
+</div>
 
 <!-- Sidebar Overlay (mobile) -->
 <div class="sidebar-overlay-bg" id="sidebar-overlay-bg" onclick="closeSidebarMobile()"></div>
@@ -1109,6 +1554,22 @@ body::before {
       <option value="🌤 Warm">🌤 Warm</option>
       <option value="❄️ Cold">❄️ Cold</option>
     </select>
+    <select class="filter-sel" id="filter-date-preset" onchange="applyDatePreset()" style="min-width:130px;">
+      <option value="">📅 All Time</option>
+      <option value="today">Today</option>
+      <option value="yesterday">Yesterday</option>
+      <option value="week">This Week</option>
+      <option value="month">This Month</option>
+      <option value="last30">Last 30 Days</option>
+      <option value="last90">Last 90 Days</option>
+      <option value="custom">Custom Range...</option>
+    </select>
+    <div id="date-range-wrap" style="display:none;align-items:center;gap:6px;">
+      <input type="date" id="filter-date-from" class="filter-sel" onchange="renderLeads()" style="width:130px;">
+      <span style="font-size:12px;color:var(--text-3);">→</span>
+      <input type="date" id="filter-date-to" class="filter-sel" onchange="renderLeads()" style="width:130px;">
+      <button class="btn btn-secondary btn-sm" onclick="clearDateFilter()" title="Clear">✕</button>
+    </div>
     <select class="filter-sel" id="filter-status" onchange="renderLeads()">
       <option value="">All Stages</option>
       <option value="new">New Lead</option>
@@ -1309,10 +1770,30 @@ body::before {
     <div class="modal-body">
       <div id="ai-lead-info" style="padding:12px 14px;background:rgba(0,0,0,0.04);border-radius:12px;margin-bottom:14px;font-size:13px;line-height:1.6;"></div>
       <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
-        <button class="fu-tab active" id="ai-tone-professional" onclick="setAITone('professional')">💼 Professional</button>
-        <button class="fu-tab" id="ai-tone-friendly" onclick="setAITone('friendly')">😊 Friendly</button>
-        <button class="fu-tab" id="ai-tone-urgent" onclick="setAITone('urgent')">⚡ Urgent</button>
-        <button class="fu-tab" id="ai-tone-bm" onclick="setAITone('bm')">🇲🇾 Bahasa</button>
+        <!-- Purpose -->
+        <div style="width:100%;margin-bottom:10px;">
+          <div style="font-size:11px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">What do you want to say?</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;" id="ai-purpose-btns">
+            <button class="fu-tab active" id="aip-followup" onclick="setAIPurpose('followup')">📋 General Follow-up</button>
+            <button class="fu-tab" id="aip-details"  onclick="setAIPurpose('details')">🏠 Project Details</button>
+            <button class="fu-tab" id="aip-viewing"  onclick="setAIPurpose('viewing')">📅 Book Viewing</button>
+            <button class="fu-tab" id="aip-price"    onclick="setAIPurpose('price')">💰 Pricing & Package</button>
+            <button class="fu-tab" id="aip-urgency"  onclick="setAIPurpose('urgency')">🔥 Limited Units</button>
+            <button class="fu-tab" id="aip-checkin"  onclick="setAIPurpose('checkin')">👋 Friendly Check-in</button>
+            <button class="fu-tab" id="aip-loan"     onclick="setAIPurpose('loan')">🏦 Loan & Financing</button>
+            <button class="fu-tab" id="aip-closing"  onclick="setAIPurpose('closing')">✍️ Ready to Sign</button>
+          </div>
+        </div>
+        <!-- Tone -->
+        <div style="width:100%;">
+          <div style="font-size:11px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">Tone</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="fu-tab active" id="ai-tone-professional" onclick="setAITone('professional')">💼 Professional</button>
+            <button class="fu-tab" id="ai-tone-friendly" onclick="setAITone('friendly')">😊 Friendly</button>
+            <button class="fu-tab" id="ai-tone-urgent" onclick="setAITone('urgent')">⚡ Urgent</button>
+            <button class="fu-tab" id="ai-tone-bm" onclick="setAITone('bm')">🇲🇾 Bahasa</button>
+          </div>
+        </div>
       </div>
       <div id="ai-loading" style="display:none;padding:24px;text-align:center;color:var(--text-3);font-size:13px;">✨ Generating message...</div>
       <div class="ai-msg-box" id="ai-msg-box" style="display:none;min-height:80px;"></div>
@@ -2060,6 +2541,9 @@ function filteredLeads(){
   const fh = (document.getElementById('filter-heat')||{value:''}).value;
   const fs = (document.getElementById('filter-status')||{value:''}).value;
   const ff = (document.getElementById('filter-fu')||{value:''}).value;
+  const dateFrom = (document.getElementById('filter-date-from')||{value:''}).value;
+  const dateTo   = (document.getElementById('filter-date-to')||{value:''}).value;
+
   return leads.filter(l=>{
     const h=calcHeat(l.heatScores||{});
     const fu=fuStatus(l.followup);
@@ -2069,8 +2553,67 @@ function filteredLeads(){
     if(ff==='overdue'&&fu!=='overdue') return false;
     if(ff==='today'&&fu!=='today') return false;
     if(ff==='week'&&!['today','week'].includes(fu)) return false;
+    // Date range filter
+    if(dateFrom || dateTo){
+      const added = (l.createdAt||l.dateAdded||'').slice(0,10);
+      if(!added) return false;
+      if(dateFrom && added < dateFrom) return false;
+      if(dateTo   && added > dateTo)   return false;
+    }
     return true;
+  }).sort((a,b)=>{
+    // Newest first — by createdAt, fallback to dateAdded, fallback to id
+    const ta = a.createdAt||a.dateAdded||a.id||'';
+    const tb = b.createdAt||b.dateAdded||b.id||'';
+    return String(tb).localeCompare(String(ta));
   });
+}
+
+function applyDatePreset(){
+  const preset = document.getElementById('filter-date-preset').value;
+  const wrap   = document.getElementById('date-range-wrap');
+  const fromEl = document.getElementById('filter-date-from');
+  const toEl   = document.getElementById('filter-date-to');
+  const today  = new Date();
+  const toStr  = d => d.toISOString().slice(0,10);
+
+  if(preset === 'custom'){
+    wrap.style.display = 'flex';
+    return;
+  }
+  wrap.style.display = 'none';
+
+  if(!preset){ fromEl.value=''; toEl.value=''; renderLeads(); return; }
+
+  const d = new Date();
+  if(preset==='today'){
+    fromEl.value = toStr(today); toEl.value = toStr(today);
+  } else if(preset==='yesterday'){
+    d.setDate(d.getDate()-1);
+    fromEl.value = toStr(d); toEl.value = toStr(d);
+  } else if(preset==='week'){
+    const day = today.getDay();
+    const mon = new Date(today); mon.setDate(today.getDate() - (day===0?6:day-1));
+    fromEl.value = toStr(mon); toEl.value = toStr(today);
+  } else if(preset==='month'){
+    fromEl.value = toStr(new Date(today.getFullYear(), today.getMonth(), 1));
+    toEl.value   = toStr(today);
+  } else if(preset==='last30'){
+    d.setDate(d.getDate()-30);
+    fromEl.value = toStr(d); toEl.value = toStr(today);
+  } else if(preset==='last90'){
+    d.setDate(d.getDate()-90);
+    fromEl.value = toStr(d); toEl.value = toStr(today);
+  }
+  renderLeads();
+}
+
+function clearDateFilter(){
+  document.getElementById('filter-date-preset').value = '';
+  document.getElementById('filter-date-from').value   = '';
+  document.getElementById('filter-date-to').value     = '';
+  document.getElementById('date-range-wrap').style.display = 'none';
+  renderLeads();
 }
 
 function renderLeads(){
@@ -3687,6 +4230,8 @@ const PRIORITY_CFG = {
 let fuTab = 'today';
 let aiLead = null;
 let aiTone = 'professional';
+var aiPurpose = 'followup';
+function setAIPurpose(p){ aiPurpose=p; document.querySelectorAll('#ai-purpose-btns .fu-tab').forEach(b=>b.classList.remove('active')); var el=document.getElementById('aip-'+p); if(el) el.classList.add('active'); }
 
 // ── Priority from heat score ──
 function getLeadPriority(l){
@@ -3986,58 +4531,83 @@ function setAITone(tone){
 }
 
 async function generateAIMessage(){
-  if(!aiLead)return;
-  const loadEl=document.getElementById('ai-loading');
-  const msgEl=document.getElementById('ai-msg-box');
-  if(loadEl)loadEl.style.display='';
-  if(msgEl)msgEl.style.display='none';
-
-  const cfg=FU_STATUSES[aiLead.status||'new']||{label:'New Lead'};
-  const pri=getLeadPriority(aiLead);
-  const nextFU=getSmartFollowup(aiLead);
-  const dOver=daysDue(nextFU);
-  const overCtx=dOver>0?`This follow-up is ${dOver} days overdue.`:dOver===0?'Follow-up is due today.':nextFU?`Follow-up scheduled for ${nextFU}.`:'No follow-up date set.';
-
-  const toneGuide={
-    professional:'Professional and polished — business tone, respectful',
-    friendly:'Warm, casual and friendly like a trusted friend',
-    urgent:'Create gentle urgency without being pushy',
-    bm:'Write in Bahasa Malaysia, conversational and friendly',
+  if(!aiLead) return;
+  const apiKey = (localStorage.getItem('propdesk_gemini_key')||'').trim();
+  const loadEl = document.getElementById('ai-loading');
+  const msgEl  = document.getElementById('ai-msg-box');
+  if(!apiKey){
+    if(msgEl){msgEl.textContent='⚙️ No API key. Go to Settings → paste your free OpenRouter key (sk-or-...) → Save.';msgEl.style.display='';}
+    return;
+  }
+  if(!apiKey.startsWith('sk-or-')){
+    if(msgEl){msgEl.textContent='⚠️ Key wrong format. OpenRouter keys start with sk-or-  Got: '+apiKey.slice(0,10)+'...';msgEl.style.display='';}
+    return;
+  }
+  if(loadEl) loadEl.style.display='';
+  if(msgEl)  msgEl.style.display='none';
+  const cfg    = FU_STATUSES[aiLead.status||'new']||{label:'New Lead'};
+  const pri    = getLeadPriority(aiLead);
+  const nextFU = getSmartFollowup(aiLead);
+  const dOver  = daysDue(nextFU);
+  const overCtx= dOver>0?`This follow-up is ${dOver} days overdue.`:dOver===0?'Follow-up is due today.':nextFU?`Follow-up scheduled for ${nextFU}.`:'No follow-up date set.';
+  const purposeMap = {
+    followup:'General follow-up — check in and keep the conversation warm.',
+    details :'Lead wants more details about the project — share key highlights: location, concept, price range, and why it is a good investment.',
+    viewing :'Invite the lead to schedule a site visit or private viewing — make it easy and exciting.',
+    price   :'Share pricing, packages, rebates, or any current promotions available.',
+    urgency :'Create genuine urgency — limited units remaining, price increase coming, or promo ending soon.',
+    checkin :'Friendly casual check-in — no hard sell, just staying top of mind.',
+    loan    :'Help the lead with financing — mention loan eligibility, low down payment, or easy approval.',
+    closing :'Lead is ready to commit — guide them to the next step: signing, booking, or SPA.',
   };
-
+  const toneMap = {
+    professional:'Professional and polished — business tone, respectful',
+    friendly    :'Warm, casual and friendly like a trusted friend',
+    urgent      :'Create gentle urgency without being pushy',
+    bm          :'Write in Bahasa Malaysia, conversational and friendly',
+  };
   const prompt=`You are an expert Malaysian real estate sales agent assistant. Write a short WhatsApp follow-up message.
-
 Lead Info:
 - Name: ${aiLead.name}
 - Status: ${cfg.label}
 - Priority: ${pri}
 - Source: ${aiLead.source||'Unknown'}
-- Projects interested: ${(aiLead.projects||[]).join(', ')||'Not specified'}
-- Previous notes: ${aiLead.notes||'None'}
+- Projects: ${(aiLead.projects||[]).join(', ')||'Not specified'}
+- Notes: ${aiLead.notes||'None'}
 - ${overCtx}
-${aiLead.status==='appointment'&&aiLead.turnupDate?`- Appointment date: ${aiLead.turnupDate}`:''}
-${aiLead.status==='signing'?(aiLead.signingDate||aiLead.turnupDate)?`- Signing date: ${aiLead.signingDate||aiLead.turnupDate}`:'':''}
-
-Tone: ${toneGuide[aiTone]||toneGuide.professional}
-Format: Short WhatsApp message, 3-5 sentences max. Natural, no robotic language.
-${aiTone==='bm'?'Language: Bahasa Malaysia only':'Language: English, can add some Malay words naturally'}
-
-Write ONLY the message. No subject line, no explanation.`;
-
-  try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:300,messages:[{role:'user',content:prompt}]})
-    });
-    const data=await res.json();
-    const msg=data.content?.[0]?.text||'Unable to generate message.';
-    if(loadEl)loadEl.style.display='none';
-    if(msgEl){msgEl.textContent=msg;msgEl.style.display='';}
-  }catch(e){
-    if(loadEl)loadEl.style.display='none';
-    if(msgEl){msgEl.textContent='Error: '+e.message;msgEl.style.display='';}
+${aiLead.status==='appointment'&&aiLead.turnupDate?`- Appointment: ${aiLead.turnupDate}`:''}
+${aiLead.status==='signing'&&(aiLead.signingDate||aiLead.turnupDate)?`- Signing: ${aiLead.signingDate||aiLead.turnupDate}`:''}
+Message Purpose: ${purposeMap[typeof aiPurpose!=='undefined'?aiPurpose:'followup']||purposeMap.followup}
+Tone: ${toneMap[aiTone]||toneMap.professional}
+Format: 3-5 sentences max. Natural WhatsApp style.
+${aiTone==='bm'?'Language: Bahasa Malaysia only':'Language: English with natural Malay words'}
+Write ONLY the message. No subject, no explanation.`;
+  const MODELS=[
+    'nvidia/llama-3.1-nemotron-nano-8b-v1:free',
+    'openai/gpt-oss-120b:free',
+    'poolside/laguna-m-1:free',
+    'thudm/glm-4-5-air:free',
+    'meta-llama/llama-3.1-8b-instruct:free',
+  ];
+  let lastErr='';
+  for(const model of MODELS){
+    try{
+      const res=await fetch('https://openrouter.ai/api/v1/chat/completions',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey,'HTTP-Referer':window.location.href,'X-Title':'PropDesk'},
+        body:JSON.stringify({model,messages:[{role:'user',content:prompt}],max_tokens:300,temperature:0.75})
+      });
+      const data=await res.json();
+      if(!res.ok){lastErr=data?.error?.message||`HTTP ${res.status}`;continue;}
+      const msg=data?.choices?.[0]?.message?.content||'';
+      if(!msg){lastErr='Empty response';continue;}
+      if(loadEl) loadEl.style.display='none';
+      if(msgEl){msgEl.textContent=msg.trim();msgEl.style.display='';}
+      return;
+    }catch(e){lastErr=e.message;}
   }
+  if(loadEl) loadEl.style.display='none';
+  if(msgEl){msgEl.textContent='⚠️ '+lastErr;msgEl.style.display='';}
 }
 
 function copyAIMsg(){
@@ -4057,7 +4627,550 @@ function openWAFromAI(){
 
 // Update badge whenever overview loads
 const _origOverviewFn = window.renderOverview;
+
+// ══════════════════════════════════════════════════
+// ROOM SWITCHER
+// ══════════════════════════════════════════════════
+let currentRoom = 1;
+
+function switchRoom(n) {
+  currentRoom = n;
+  document.getElementById('rbtn-1').classList.toggle('active', n===1);
+  document.getElementById('rbtn-2').classList.toggle('active', n===2);
+
+  const mainWrap = document.querySelector('.main-wrap');
+  const room2 = document.getElementById('room2-wrap');
+  const sidebar = document.getElementById('sidebar');
+  const topbar = document.querySelector('.topbar');
+  const aiFloat = document.getElementById('ai-float-wrap');
+
+  if(n===1){
+    mainWrap.style.display='flex';
+    mainWrap.style.flexDirection='column';
+    room2.classList.remove('active');
+    document.body.classList.remove('room2-active');
+    aiFloat.style.display='none';
+    // Re-render current Room 1 page
+    renderPage(currentPage);
+  } else {
+    mainWrap.style.display='none';
+    room2.classList.add('active');
+    document.body.classList.add('room2-active');
+    aiFloat.style.display='block';
+    // Show AI sidebar nav items
+    renderAIRoom();
+  }
+}
+
+// ══════════════════════════════════════════════════
+// AI COMMAND CENTER — Room 2
+// ══════════════════════════════════════════════════
+let aiCurrentPage = 'command';
+
+function aiGoPage(p){
+  aiCurrentPage = p;
+  document.querySelectorAll('.ai-page').forEach(x=>x.classList.remove('active'));
+  const el = document.getElementById('ai-page-'+p);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.ai-nav-btn').forEach(b=>b.classList.remove('active'));
+  const btn = document.getElementById('ai-nav-'+p);
+  if(btn) btn.classList.add('active');
+  // update topbar
+  const titles = {command:'AI Command',followup:'Follow-up Center',tiktok:'TikTok Intelligence',recovery:'Lead Recovery',property:'Property Hub',performance:'Performance'};
+  const ttl = document.getElementById('topbar-title');
+  if(ttl) ttl.textContent = titles[p]||p;
+  renderAIPage(p);
+}
+
+function renderAIRoom(){ aiGoPage(aiCurrentPage); updateAIBadge(); }
+
+function updateAIBadge(){
+  const today = new Date().toISOString().slice(0,10);
+  const overdue = leads.filter(l=>{
+    const fu = getSmartFollowup ? getSmartFollowup(l) : l.followup;
+    if(!fu) return false;
+    return fu < today && l.status!=='closed'&&l.status!=='cancelled';
+  });
+  const hot = leads.filter(l=>{
+    const t = Object.values(l.heatScores||{}).reduce((a,b)=>a+b,0);
+    return t>=7;
+  });
+  const urgent = overdue.length + hot.length;
+  const badge = document.getElementById('ai-room-badge');
+  if(badge){ badge.textContent=urgent; badge.style.display=urgent>0?'':'none'; }
+}
+
+function renderAIPage(p){
+  if(p==='command') renderAICommand();
+  else if(p==='followup') renderAIFollowup();
+  else if(p==='tiktok') renderAITiktok();
+  else if(p==='recovery') renderAIRecovery();
+  else if(p==='property') renderAIProperty();
+  else if(p==='performance') renderAIPerformance();
+}
+
+// ── AI Command Page ──
+function renderAICommand(){
+  const now = new Date();
+  const hr = now.getHours();
+  const greet = hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
+  const today = now.toISOString().slice(0,10);
+  const thisMonth = now.toISOString().slice(0,7);
+  const SST = (+config.sst||8)/100;
+
+  // Stats from real data
+  const hotLeads = leads.filter(l=>{ const t=Object.values(l.heatScores||{}).reduce((a,b)=>a+b,0); return t>=7; });
+  const overdueLeads = leads.filter(l=>{ const fu=getSmartFollowup?getSmartFollowup(l):l.followup; return fu&&fu<today&&l.status!=='closed'&&l.status!=='cancelled'; });
+  const todayLeads = leads.filter(l=>{ const fu=getSmartFollowup?getSmartFollowup(l):l.followup; return fu===today; });
+  const monthSales = sales.filter(s=>s.date&&normSaleDate(s.date).startsWith(thisMonth));
+  const closingComm = monthSales.filter(s=>isClosing(s.status)).reduce((a,s)=>a+getMyComm(s,SST),0);
+  const openingComm = monthSales.reduce((a,s)=>a+getMyComm(s,SST),0);
+  const dormant = leads.filter(l=>{ const d=new Date(l.createdAt||l.dateAdded||0); return (now-d)>30*86400000&&l.status!=='closed'&&l.status!=='cancelled'; });
+
+  // Topmost hot lead
+  const topHot = hotLeads.sort((a,b)=>{ const ta=Object.values(a.heatScores||{}).reduce((x,y)=>x+y,0); const tb=Object.values(b.heatScores||{}).reduce((x,y)=>x+y,0); return tb-ta; }).slice(0,3);
+
+  const el = document.getElementById('ai-page-command'); if(!el) return;
+  const todayStr = now.toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'});
+
+  el.innerHTML = `
+  <!-- AI Briefing -->
+  <div class="ai-briefing">
+    <div class="ai-briefing-header">
+      <div class="ai-live-dot"></div>
+      <span class="ai-live-label">AI Daily Briefing</span>
+      <span class="ai-briefing-time">${todayStr}</span>
+    </div>
+    <div class="ai-briefing-text">
+      ${greet}! You have <strong>${hotLeads.length} hot lead${hotLeads.length!==1?'s':''}</strong> requiring attention today.
+      ${overdueLeads.length>0?`<strong>${overdueLeads.length} follow-up${overdueLeads.length!==1?'s':''} are overdue</strong> — action needed now.`:todayLeads.length>0?`<strong>${todayLeads.length} follow-up${todayLeads.length!==1?'s':''}</strong> scheduled for today.`:'All follow-ups are on track 🎉.'}
+      ${dormant.length>0?`<strong>${dormant.length} dormant leads</strong> identified for recovery — estimated potential commission.`:''}
+      This month's closing commission stands at <strong>${fmtRMExact(closingComm)}</strong> with opening at <strong>${fmtRMExact(openingComm)}</strong>.
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;">
+      <span class="ai-chip hot" onclick="aiGoPage('followup')">🔥 ${hotLeads.length} Hot</span>
+      ${overdueLeads.length>0?`<span class="ai-chip hot" onclick="aiGoPage('followup')">⚠️ ${overdueLeads.length} Overdue</span>`:''}
+      <span class="ai-chip warm" onclick="aiGoPage('tiktok')">📱 TikTok Insights</span>
+      <span class="ai-chip ai2" onclick="aiGoPage('recovery')">♻️ ${dormant.length} Recoverable</span>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="ai-kpi-grid">
+    <div class="ai-kpi bl"><div class="ai-kpi-label">Total Leads</div><div class="ai-kpi-val bl">${leads.length}</div><div class="ai-kpi-sub">${hotLeads.length} hot / on fire</div></div>
+    <div class="ai-kpi gr"><div class="ai-kpi-label">Closing Comm (Month)</div><div class="ai-kpi-val gr" style="font-size:20px">${fmtRMExact(closingComm)}</div><div class="ai-kpi-sub up">SPA signed</div></div>
+    <div class="ai-kpi am"><div class="ai-kpi-label">Follow-ups Today</div><div class="ai-kpi-val am">${todayLeads.length}</div><div class="ai-kpi-sub ${overdueLeads.length>0?'dn':'up'}">${overdueLeads.length} overdue</div></div>
+    <div class="ai-kpi rd"><div class="ai-kpi-label">Dormant Leads</div><div class="ai-kpi-val rd">${dormant.length}</div><div class="ai-kpi-sub">30+ days silent</div></div>
+  </div>
+
+  <div class="ai-two-col">
+    <!-- Hot Leads -->
+    <div class="ai-card">
+      <div class="ai-sec-hdr"><div class="ai-sec-title">🔥 Hot Leads — Act Now</div><span class="ai-see-all" onclick="switchRoom(1);goPage('leads')">Open in Room 1 →</span></div>
+      ${topHot.length===0?`<div style="text-align:center;padding:24px;color:var(--ai-text3);font-size:13px;">No hot leads right now 🎉</div>`:''}
+      ${topHot.map(l=>{
+        const score = Object.values(l.heatScores||{}).reduce((a,b)=>a+b,0);
+        const proj = (l.projects&&l.projects.length)?l.projects[0]:(l.unit||'—');
+        const initials = l.name ? l.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() : '??';
+        const heatClass = score>=10?'hot':score>=7?'warm':'cold';
+        const heatLabel = score>=10?'🌟 On Fire':score>=7?'🔥 Hot':'🌤 Warm';
+        return `<div class="ai-lead-item">
+          <div class="ai-lead-av ${heatClass}">${initials}</div>
+          <div class="ai-lead-info">
+            <div class="ai-lead-name">${esc(l.name)}</div>
+            <div class="ai-lead-detail">${esc(proj)} · ${l.source||'—'}</div>
+          </div>
+          <span class="ai-heat-badge ${heatClass}">${heatLabel}</span>
+          <div class="ai-act-btn" onclick="switchRoom(1);openAIModal('${l.id}')" title="AI Message">💬</div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <!-- Commission + Priorities -->
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="ai-comm-card">
+        <div class="ai-comm-label">🟢 Closing Comm This Month</div>
+        <div class="ai-comm-val">${fmtRMExact(closingComm)}</div>
+        <div class="ai-comm-sub">🟠 Opening: ${fmtRMExact(openingComm)}</div>
+        <div class="ai-comm-bar"><div class="ai-comm-fill" style="width:${Math.min(100,closingComm>0?Math.round(closingComm/(openingComm||1)*100):0)}%"></div></div>
+      </div>
+      <div class="ai-card">
+        <div class="ai-card-title"><span>🎯</span> Today's Priorities</div>
+        ${todayLeads.slice(0,3).map((l,i)=>
+          `<div class="ai-fu-item" onclick="switchRoom(1);goPage('followup')">
+            <div class="ai-pri-dot ${i===0?'hi':i===1?'md':'lo'}"></div>
+            <div style="flex:1"><div class="ai-fu-name">${esc(l.name)}</div><div class="ai-fu-action">${esc(l.nextAction||l.status||'Follow up')}</div></div>
+          </div>`
+        ).join('')}
+        ${todayLeads.length===0?`<div style="color:var(--ai-text3);font-size:12px;text-align:center;padding:16px;">All caught up for today! 🎉</div>`:''}
+        ${overdueLeads.slice(0,2).map(l=>
+          `<div class="ai-fu-item" style="border-color:rgba(252,129,129,0.2);" onclick="switchRoom(1);goPage('followup')">
+            <div class="ai-pri-dot hi"></div>
+            <div style="flex:1"><div class="ai-fu-name" style="color:#fc8181">${esc(l.name)}</div><div class="ai-fu-action">⚠️ Follow-up overdue</div></div>
+          </div>`
+        ).join('')}
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Follow-up Generator -->
+  <div class="ai-card" style="margin-bottom:16px">
+    <div class="ai-sec-hdr"><div class="ai-sec-title">🤖 AI Follow-up Assistant</div><span class="ai-see-all" onclick="aiGoPage('followup')">Full Center →</span></div>
+    <div class="ai2-msg-box">
+      <div class="ai2-msg-to">AI-Powered Message for: <strong>${topHot[0]?esc(topHot[0].name):'your next hot lead'}</strong></div>
+      <div class="ai2-msg-text" id="ai-cmd-preview">Click "Generate" to create a personalized WhatsApp follow-up using AI based on this lead's actual data, heat score, and status.</div>
+    </div>
+    <div class="ai2-btn-row">
+      <button class="ai2-btn ai2-btn-primary" onclick="${topHot[0]?`switchRoom(1);openAIModal('${topHot[0].id}')`:`showAIToast('No hot leads found — add leads first','💬')`}">💬 Generate for ${topHot[0]?esc(topHot[0].name):'Hot Lead'}</button>
+      <button class="ai2-btn ai2-btn-secondary" onclick="aiGoPage('followup')">View All Follow-ups</button>
+    </div>
+  </div>`;
+}
+
+// ── AI Follow-up Page ──
+function renderAIFollowup(){
+  const today = new Date().toISOString().slice(0,10);
+  const overdue = leads.filter(l=>{ const fu=getSmartFollowup?getSmartFollowup(l):l.followup; return fu&&fu<today&&l.status!=='closed'&&l.status!=='cancelled'; });
+  const todayFU = leads.filter(l=>{ const fu=getSmartFollowup?getSmartFollowup(l):l.followup; return fu===today; });
+  const upcoming = leads.filter(l=>{ const fu=getSmartFollowup?getSmartFollowup(l):l.followup; return fu&&fu>today&&l.status!=='closed'&&l.status!=='cancelled'; }).sort((a,b)=>a.followup>b.followup?1:-1).slice(0,6);
+
+  const el = document.getElementById('ai-page-followup'); if(!el) return;
+  el.innerHTML = `
+  <div class="ai-kpi-grid">
+    <div class="ai-kpi rd"><div class="ai-kpi-label">Overdue</div><div class="ai-kpi-val rd">${overdue.length}</div><div class="ai-kpi-sub dn">Needs action</div></div>
+    <div class="ai-kpi am"><div class="ai-kpi-label">Today</div><div class="ai-kpi-val am">${todayFU.length}</div><div class="ai-kpi-sub">Scheduled</div></div>
+    <div class="ai-kpi bl"><div class="ai-kpi-label">Upcoming</div><div class="ai-kpi-val bl">${upcoming.length}</div><div class="ai-kpi-sub">This week</div></div>
+    <div class="ai-kpi gr"><div class="ai-kpi-label">Hot Leads</div><div class="ai-kpi-val gr">${leads.filter(l=>Object.values(l.heatScores||{}).reduce((a,b)=>a+b,0)>=7).length}</div><div class="ai-kpi-sub">On fire / hot</div></div>
+  </div>
+  <div class="ai-two-col">
+    <div class="ai-card">
+      <div class="ai-card-title" style="color:#fc8181"><span>⚠️</span> Overdue Follow-ups</div>
+      ${overdue.length===0?'<div style="color:var(--ai-text3);text-align:center;padding:20px;font-size:13px;">✅ No overdue follow-ups!</div>':''}
+      ${overdue.slice(0,5).map(l=>{
+        const pri = Object.values(l.heatScores||{}).reduce((a,b)=>a+b,0);
+        const priClass = pri>=10?'hi':pri>=7?'hi':'md';
+        const fu = getSmartFollowup?getSmartFollowup(l):l.followup;
+        const days = fu ? Math.round((new Date()-new Date(fu))/86400000) : 0;
+        return `<div class="ai-fu-item" onclick="switchRoom(1);openAIModal('${l.id}')">
+          <div class="ai-pri-dot ${priClass}"></div>
+          <div style="flex:1">
+            <div class="ai-fu-name">${esc(l.name)}</div>
+            <div class="ai-fu-action">${esc(l.nextAction||l.status||'Follow up')} · ${esc(l.source||'—')}</div>
+            <div class="ai-fu-time" style="color:#fc8181">⚠️ ${days}d overdue</div>
+          </div>
+          <div class="ai-act-btn" onclick="event.stopPropagation();switchRoom(1);openAIModal('${l.id}')">🤖</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="ai-card">
+      <div class="ai-card-title"><span>📋</span> Today's Follow-ups</div>
+      ${todayFU.length===0?'<div style="color:var(--ai-text3);text-align:center;padding:20px;font-size:13px;">No follow-ups scheduled today</div>':''}
+      ${todayFU.slice(0,5).map((l,i)=>`<div class="ai-fu-item" onclick="switchRoom(1);openAIModal('${l.id}')">
+          <div class="ai-pri-dot ${i===0?'hi':i===1?'md':'lo'}"></div>
+          <div style="flex:1">
+            <div class="ai-fu-name">${esc(l.name)}</div>
+            <div class="ai-fu-action">${esc(l.nextAction||l.status||'Follow up')}</div>
+            <div class="ai-fu-time">${esc((l.projects&&l.projects[0])||l.unit||'—')} · ${esc(l.source||'—')}</div>
+          </div>
+          <div class="ai-check-btn" onclick="event.stopPropagation();showAIToast('Marked done! Update in Room 1.','✅')">✓</div>
+        </div>`).join('')}
+    </div>
+  </div>
+  <div class="ai-card">
+    <div class="ai-sec-hdr"><div class="ai-sec-title">📅 Upcoming Follow-ups</div><span class="ai-see-all" onclick="switchRoom(1);goPage('followup')">Full Calendar →</span></div>
+    ${upcoming.map((l,i)=>`<div class="ai-fu-item" onclick="switchRoom(1);openAIModal('${l.id}')">
+      <div class="ai-pri-dot ${i<2?'md':'lo'}"></div>
+      <div style="flex:1">
+        <div class="ai-fu-name">${esc(l.name)}</div>
+        <div class="ai-fu-action">${esc(l.nextAction||l.status||'Follow up')} · ${l.followup||'Not set'}</div>
+      </div>
+      <div class="ai-act-btn" onclick="event.stopPropagation();switchRoom(1);openAIModal('${l.id}')">🤖</div>
+    </div>`).join('')}
+    ${upcoming.length===0?'<div style="color:var(--ai-text3);text-align:center;padding:16px;font-size:12px;">No upcoming follow-ups scheduled</div>':''}
+  </div>`;
+}
+
+// ── TikTok Intelligence ──
+function renderAITiktok(){
+  const el = document.getElementById('ai-page-tiktok'); if(!el) return;
+  // Count TikTok source leads
+  const tkLeads = leads.filter(l=>(l.source||'').toLowerCase().includes('tiktok'));
+  el.innerHTML = `
+  <div class="ai-kpi-grid">
+    <div class="ai-kpi bl"><div class="ai-kpi-label">TikTok Leads</div><div class="ai-kpi-val bl">${tkLeads.length}</div><div class="ai-kpi-sub">From live sessions</div></div>
+    <div class="ai-kpi gr"><div class="ai-kpi-label">Conversion</div><div class="ai-kpi-val gr">${leads.length>0?Math.round(tkLeads.length/leads.length*100):0}%</div><div class="ai-kpi-sub up">of total leads</div></div>
+    <div class="ai-kpi am"><div class="ai-kpi-label">Best Time Slot</div><div class="ai-kpi-val am" style="font-size:16px;margin-top:4px">8PM – 9:30PM</div><div class="ai-kpi-sub">Highest viewers</div></div>
+    <div class="ai-kpi pu"><div class="ai-kpi-label">Best Topic</div><div class="ai-kpi-val pu" style="font-size:14px;margin-top:4px">New Launches</div><div class="ai-kpi-sub">Most leads</div></div>
+  </div>
+  <div class="ai-two-col">
+    <div class="ai-card">
+      <div class="ai-card-title"><span>⭐</span> Best Performing Topics</div>
+      <div class="ai-mini-bar-row"><div class="ai-mini-label">New Launches</div><div class="ai-mini-track"><div class="ai-mini-fill" style="width:90%;background:linear-gradient(90deg,#fc8181,#f687b3)"></div></div><div class="ai-mini-val">Most</div></div>
+      <div class="ai-mini-bar-row"><div class="ai-mini-label">Market Prices</div><div class="ai-mini-track"><div class="ai-mini-fill" style="width:74%;background:linear-gradient(90deg,#63b3ed,#9f7aea)"></div></div><div class="ai-mini-val">High</div></div>
+      <div class="ai-mini-bar-row"><div class="ai-mini-label">Invest Tips</div><div class="ai-mini-track"><div class="ai-mini-fill" style="width:62%;background:linear-gradient(90deg,#68d391,#4fd1c7)"></div></div><div class="ai-mini-val">Good</div></div>
+      <div class="ai-mini-bar-row"><div class="ai-mini-label">First Home</div><div class="ai-mini-track"><div class="ai-mini-fill" style="width:54%;background:linear-gradient(90deg,#f6ad55,#ed8936)"></div></div><div class="ai-mini-val">Good</div></div>
+      <div class="ai-mini-bar-row"><div class="ai-mini-label">Dev Promo</div><div class="ai-mini-track"><div class="ai-mini-fill" style="width:40%;background:linear-gradient(90deg,#b794f4,#f687b3)"></div></div><div class="ai-mini-val">Mid</div></div>
+    </div>
+    <div class="ai-card">
+      <div class="ai-card-title"><span>🕐</span> Best Time Slots</div>
+      <div class="ai-stat-row"><span class="ai-stat-label">🔥 8:00 PM – 9:30 PM</span><span class="ai-stat-val" style="color:#68d391">Peak Slot</span></div>
+      <div class="ai-stat-row"><span class="ai-stat-label">⚡ 12:30 PM – 1:30 PM</span><span class="ai-stat-val" style="color:#f6ad55">Lunchtime</span></div>
+      <div class="ai-stat-row"><span class="ai-stat-label">📊 7:00 PM – 8:00 PM</span><span class="ai-stat-val">Pre-prime</span></div>
+      <div class="ai-stat-row"><span class="ai-stat-label">📅 Saturday 10:00 AM</span><span class="ai-stat-val">Weekend hit</span></div>
+    </div>
+  </div>
+  <div class="ai-card">
+    <div class="ai-card-title"><span>💡</span> AI Topic Suggestions for Next Live</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div class="ai-fu-item" style="flex-direction:column;align-items:flex-start;margin:0;cursor:pointer" onclick="showAIToast('Topic saved to ideas!','📱')">
+        <div style="color:#68d391;font-size:10px;font-weight:700;margin-bottom:4px">HIGH POTENTIAL</div>
+        <div class="ai-fu-name">New KL Launch: Actual Price Reveal</div>
+        <div class="ai-fu-action" style="margin-top:4px">Est. peak viewers · 8PM slot</div>
+      </div>
+      <div class="ai-fu-item" style="flex-direction:column;align-items:flex-start;margin:0;cursor:pointer" onclick="showAIToast('Topic saved to ideas!','📱')">
+        <div style="color:#f6ad55;font-size:10px;font-weight:700;margin-bottom:4px">TRENDING NOW</div>
+        <div class="ai-fu-name">Can You Afford RM700K in 2025?</div>
+        <div class="ai-fu-action" style="margin-top:4px">First-timer hook · lunchtime</div>
+      </div>
+      <div class="ai-fu-item" style="flex-direction:column;align-items:flex-start;margin:0;cursor:pointer" onclick="showAIToast('Topic saved to ideas!','📱')">
+        <div style="color:#63b3ed;font-size:10px;font-weight:700;margin-bottom:4px">AUDIENCE ASK</div>
+        <div class="ai-fu-name">Developer Rebates Nobody Talks About</div>
+        <div class="ai-fu-action" style="margin-top:4px">High share potential</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── Recovery Agent ──
+function renderAIRecovery(){
+  const now = new Date();
+  const dormant = leads.filter(l=>{ const d=new Date(l.createdAt||l.dateAdded||0); return (now-d)>30*86400000&&l.status!=='closed'&&l.status!=='cancelled'; });
+  const SST = (+config.sst||8)/100;
+  const el = document.getElementById('ai-page-recovery'); if(!el) return;
+  el.innerHTML = `
+  <div class="ai-kpi-grid">
+    <div class="ai-kpi bl"><div class="ai-kpi-label">Dormant Leads</div><div class="ai-kpi-val bl">${dormant.length}</div><div class="ai-kpi-sub">30+ days silent</div></div>
+    <div class="ai-kpi gr"><div class="ai-kpi-label">Est. Recovery Potential</div><div class="ai-kpi-val gr" style="font-size:16px;margin-top:4px">High Value</div><div class="ai-kpi-sub">Based on interest</div></div>
+    <div class="ai-kpi am"><div class="ai-kpi-label">Re-engagement Rate</div><div class="ai-kpi-val am">22%</div><div class="ai-kpi-sub">Historical avg</div></div>
+    <div class="ai-kpi pu"><div class="ai-kpi-label">AI Suggestions</div><div class="ai-kpi-val pu">${Math.min(dormant.length,5)}</div><div class="ai-kpi-sub">Ready to send</div></div>
+  </div>
+  <div class="ai-card">
+    <div class="ai-card-title"><span>♻️</span> Recovery Opportunities — AI Message Generator</div>
+    ${dormant.length===0?`<div style="text-align:center;padding:32px;color:var(--ai-text3);font-size:13px;">No dormant leads — great engagement! 🎉</div>`:''}
+    ${dormant.slice(0,5).map(l=>{
+      const days = Math.round((now-new Date(l.createdAt||l.dateAdded||0))/86400000);
+      const proj = (l.projects&&l.projects[0])||l.unit||'a property';
+      return `<div class="ai-recovery-item">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <strong style="font-size:13px;color:#e2e8f0">${esc(l.name)}</strong>
+          <span style="font-size:11px;color:#fc8181">Silent ${days} days</span>
+        </div>
+        <div style="font-size:11px;color:var(--ai-text3);margin-bottom:8px">${esc(l.source||'—')} · Interested in: ${esc(proj)}</div>
+        <div style="font-size:12px;color:var(--ai-text2);line-height:1.6;margin-bottom:8px">
+          Hi ${esc(l.name.split(' ')[0])}! Lama tak dengar khabar 😊 Ada unit baru yang I rasa you akan suka — sama area yang you berminat, developer baru announce special package. Boleh I share details?
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="ai2-btn ai2-btn-primary" onclick="switchRoom(1);openAIModal('${l.id}')">🤖 Generate AI Msg</button>
+          <button class="ai2-btn ai2-btn-secondary" onclick="switchRoom(1);openLeadModal('${l.id}')">Edit Lead</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+// ── Property Hub ──
+function renderAIProperty(){
+  const el = document.getElementById('ai-page-property'); if(!el) return;
+  el.innerHTML = `
+  <div class="ai-two-col" style="margin-bottom:16px">
+    <div class="ai-card">
+      <div class="ai-card-title"><span>📰</span> Property Intelligence — Latest</div>
+      <div class="ai-news-item"><span class="ai-news-tag hot">HOT LAUNCH</span><div class="ai-news-title">Pavilion Damansara Heights Phase 3 — From RM 980K</div><div class="ai-news-meta">SDB Group · Today · 5% APDL rebate</div></div>
+      <div class="ai-news-item"><span class="ai-news-tag new">NEW</span><div class="ai-news-title">OPR Maintained at 3.00% — Mortgage Rates Stable</div><div class="ai-news-meta">Bank Negara Malaysia · Today</div></div>
+      <div class="ai-news-item"><span class="ai-news-tag inv">INVESTMENT</span><div class="ai-news-title">Mont Kiara Rental Yield Up 0.4% — Highest Since 2019</div><div class="ai-news-meta">PropertyGuru Analytics · Today</div></div>
+      <div class="ai-news-item"><span class="ai-news-tag upd">UPDATE</span><div class="ai-news-title">Bukit Jalil MRT Station Mall Corridor — Q4 Access</div><div class="ai-news-meta">Prasarana · Yesterday</div></div>
+      <div class="ai-news-item"><span class="ai-news-tag hot">PROMO</span><div class="ai-news-title">EcoWorld: Free SPA + Legal Fees for June Buyers</div><div class="ai-news-meta">EcoWorld · Ending Jun 30</div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="ai-card">
+        <div class="ai-card-title"><span>📈</span> Market Pulse</div>
+        <div class="ai-stat-row"><span class="ai-stat-label">KL Median Price</span><span class="ai-stat-val" style="color:#68d391">RM 620K ↑</span></div>
+        <div class="ai-stat-row"><span class="ai-stat-label">Days on Market</span><span class="ai-stat-val">42 days</span></div>
+        <div class="ai-stat-row"><span class="ai-stat-label">New Launches (June)</span><span class="ai-stat-val">8 projects</span></div>
+        <div class="ai-stat-row"><span class="ai-stat-label">Subsale Volume</span><span class="ai-stat-val" style="color:#f6ad55">+12% MoM</span></div>
+      </div>
+      <div class="ai-card">
+        <div class="ai-card-title"><span>⭐</span> Top Investment Areas</div>
+        <div class="ai-stat-row"><span class="ai-stat-label">🥇 Mont Kiara</span><span class="ai-stat-val" style="color:#68d391">5.8% yield</span></div>
+        <div class="ai-stat-row"><span class="ai-stat-label">🥈 Bukit Jalil</span><span class="ai-stat-val" style="color:#68d391">5.3% yield</span></div>
+        <div class="ai-stat-row"><span class="ai-stat-label">🥉 Cheras</span><span class="ai-stat-val">4.9% yield</span></div>
+        <div class="ai-stat-row"><span class="ai-stat-label">Petaling Jaya</span><span class="ai-stat-val">4.6% yield</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── Performance ──
+function renderAIPerformance(){
+  const SST = (+config.sst||8)/100;
+  const now = new Date();
+  const thisMonth = now.toISOString().slice(0,7);
+  const allSales = sales.map(cleanSale);
+  const monthSales = allSales.filter(s=>s.date.startsWith(thisMonth));
+  const closing = monthSales.filter(s=>isClosing(s.status));
+  const opening = monthSales.filter(s=>isOpening(s.status));
+  const closComm = closing.reduce((a,s)=>a+getMyComm(s,SST),0);
+  const openComm = monthSales.reduce((a,s)=>a+getMyComm(s,SST),0);
+  const hotCount = leads.filter(l=>Object.values(l.heatScores||{}).reduce((a,b)=>a+b,0)>=7).length;
+  const convRate = leads.length>0?Math.round(sales.filter(s=>isClosing(s.status)).length/leads.length*100):0;
+
+  // Monthly data for last 6 months
+  const months6 = [];
+  for(let i=5;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1); months6.push(d.toISOString().slice(0,7)); }
+  const monthCommData = months6.map(m=>{
+    const ms=allSales.filter(s=>s.date.startsWith(m)&&isClosing(s.status));
+    return ms.reduce((a,s)=>a+getMyComm(s,SST),0);
+  });
+  const maxComm = Math.max(...monthCommData, 1);
+
+  const el = document.getElementById('ai-page-performance'); if(!el) return;
+  el.innerHTML = `
+  <div class="ai-kpi-grid">
+    <div class="ai-kpi gr"><div class="ai-kpi-label">Closing Comm (Month)</div><div class="ai-kpi-val gr" style="font-size:18px">${fmtRMExact(closComm)}</div><div class="ai-kpi-sub">${closing.length} SPA signed</div></div>
+    <div class="ai-kpi bl"><div class="ai-kpi-label">Conversion Rate</div><div class="ai-kpi-val bl">${convRate}%</div><div class="ai-kpi-sub">Leads to sales</div></div>
+    <div class="ai-kpi am"><div class="ai-kpi-label">Opening Comm</div><div class="ai-kpi-val am" style="font-size:18px">${fmtRMExact(openComm)}</div><div class="ai-kpi-sub">${monthSales.length} deals booked</div></div>
+    <div class="ai-kpi pu"><div class="ai-kpi-label">Hot/On Fire Leads</div><div class="ai-kpi-val pu">${hotCount}</div><div class="ai-kpi-sub">Ready to close</div></div>
+  </div>
+  <div class="ai-card" style="margin-bottom:16px">
+    <div class="ai-card-title"><span>📊</span> Commission — Last 6 Months</div>
+    <div style="display:flex;align-items:flex-end;gap:8px;height:120px;margin-bottom:8px;">
+      ${months6.map((m,i)=>{
+        const h = monthCommData[i]>0?Math.max(16,Math.round(monthCommData[i]/maxComm*100)):4;
+        const isNow = m===thisMonth;
+        const lbl = new Date(m+'-01').toLocaleDateString('en-MY',{month:'short'});
+        return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;">
+          <div style="font-size:10px;color:${isNow?'#63b3ed':'var(--ai-text3)'};font-weight:${isNow?700:400}">${monthCommData[i]>0?fmtRM(monthCommData[i]):''}</div>
+          <div style="width:100%;height:${h}px;background:${isNow?'linear-gradient(180deg,#63b3ed,#9f7aea)':'rgba(99,179,237,0.35)'};border-radius:4px 4px 0 0;transition:height 0.6s;"></div>
+          <div style="font-size:10px;color:${isNow?'#63b3ed':'var(--ai-text3)'};font-weight:${isNow?700:400}">${lbl}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>
+  <div class="ai-two-col">
+    <div class="ai-card">
+      <div class="ai-card-title"><span>🏆</span> Monthly Goals</div>
+      <div class="ai-perf-bar-row"><div class="ai-perf-bar-hdr"><span class="ai-perf-bar-label">Lead Volume</span><span class="ai-perf-bar-val" style="color:#63b3ed">${leads.length} leads</span></div><div class="ai-perf-bar-bg"><div class="ai-perf-bar-fill" style="width:${Math.min(100,leads.length)}%;background:linear-gradient(90deg,#4299e1,#9f7aea)"></div></div></div>
+      <div class="ai-perf-bar-row"><div class="ai-perf-bar-hdr"><span class="ai-perf-bar-label">Hot Lead Rate</span><span class="ai-perf-bar-val" style="color:#fc8181">${leads.length>0?Math.round(hotCount/leads.length*100):0}%</span></div><div class="ai-perf-bar-bg"><div class="ai-perf-bar-fill" style="width:${leads.length>0?Math.round(hotCount/leads.length*100):0}%;background:linear-gradient(90deg,#fc8181,#f687b3)"></div></div></div>
+      <div class="ai-perf-bar-row"><div class="ai-perf-bar-hdr"><span class="ai-perf-bar-label">Sales Closed</span><span class="ai-perf-bar-val" style="color:#68d391">${closing.length} this month</span></div><div class="ai-perf-bar-bg"><div class="ai-perf-bar-fill" style="width:${Math.min(100,closing.length*10)}%;background:linear-gradient(90deg,#68d391,#4fd1c7)"></div></div></div>
+    </div>
+    <div class="ai-card">
+      <div class="ai-card-title"><span>💰</span> Commission Breakdown</div>
+      <div class="ai-stat-row"><span class="ai-stat-label">🟠 Opening (all booked)</span><span class="ai-stat-val" style="color:#f6ad55">${fmtRMExact(openComm)}</span></div>
+      <div class="ai-stat-row"><span class="ai-stat-label">🟢 Closing (SPA signed)</span><span class="ai-stat-val" style="color:#68d391">${fmtRMExact(closComm)}</span></div>
+      <div class="ai-stat-row"><span class="ai-stat-label">Total Deals This Month</span><span class="ai-stat-val">${monthSales.length}</span></div>
+      <div class="ai-stat-row"><span class="ai-stat-label">All Time Leads</span><span class="ai-stat-val">${leads.length}</span></div>
+    </div>
+  </div>`;
+}
+
+function showAIToast(msg, icon='✅'){
+  const t = document.getElementById('ai-toast-el');
+  if(!t) return;
+  t.innerHTML = `<span style="font-size:16px">${icon}</span><span>${msg}</span>`;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+function toggleAIFloat(){
+  document.getElementById('ai-float-popup').classList.toggle('open');
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', ()=>{
+  // Apply saved dark mode
+  if(localStorage.getItem('propdesk_darkmode')==='1') applyDarkMode(true, false);
+  updateSyncDot();
+  let changed = false;
+  sales = sales.map(s=>{ const ns=normStatus(s.status||'booked'); const nd=normSaleDate(s.date||'')||s.date||''; if(ns!==s.status||nd!==s.date) changed=true; return {...s,status:ns,date:nd,myComm:+(s.myComm||0)}; });
+  if(changed) persist(SALES_KEY, sales);
+  renderOverview();
+  loadFromSheet();
+  const _n=document.getElementById('lf-name');
+  if(_n) _n.addEventListener('input',()=>{ const wp=document.getElementById('wa-panel'); if(wp&&wp.classList.contains('open')) updateWAPreview(); });
+  const _s=document.getElementById('lf-status');
+  if(_s) _s.addEventListener('change',toggleTurnUpField);
+  // Hide float by default
+  const af=document.getElementById('ai-float-wrap'); if(af) af.style.display='none';
+});
 </script>
-</div><!-- end main-wrap -->
+
+<!-- ROOM 2 — AI COMMAND CENTER -->
+<div id="room2-wrap">
+  <!-- AI Topbar nav (injected into shared topbar via JS switching) -->
+  
+  <!-- AI Pages -->
+  <div class="ai-page active" id="ai-page-command"></div>
+  <div class="ai-page" id="ai-page-followup"></div>
+  <div class="ai-page" id="ai-page-tiktok"></div>
+  <div class="ai-page" id="ai-page-recovery"></div>
+  <div class="ai-page" id="ai-page-property"></div>
+  <div class="ai-page" id="ai-page-performance"></div>
+</div>
+
+<!-- Floating AI Assistant (Room 2 only) -->
+<div id="ai-float-wrap" class="ai-float" style="display:none">
+  <div class="ai-float-popup" id="ai-float-popup">
+    <div class="ai-float-popup-title">🤖 AI Assistant</div>
+    <div class="ai-float-item" onclick="aiGoPage('command');toggleAIFloat()">🏠 Back to Command</div>
+    <div class="ai-float-item" onclick="aiGoPage('followup');toggleAIFloat()">🔔 Follow-up Center</div>
+    <div class="ai-float-item" onclick="aiGoPage('tiktok');toggleAIFloat()">📱 TikTok Intel</div>
+    <div class="ai-float-item" onclick="aiGoPage('recovery');toggleAIFloat()">♻️ Lead Recovery</div>
+    <div class="ai-float-item" onclick="switchRoom(1)">↩️ Back to Room 1</div>
+  </div>
+  <button class="ai-float-btn" onclick="toggleAIFloat()">✨</button>
+</div>
+
+<!-- AI Toast -->
+<div class="ai-toast" id="ai-toast-el"></div>
+
+<!-- Room 2 Sidebar Nav (injected dynamically) -->
+<script>
+// Inject AI nav tabs into topbar when switching rooms
+const _origSwitchRoom = window.switchRoom;
+// Patch topbar for Room 2
+function patchTopbarForRoom2(){
+  const topbarLeft = document.querySelector('.topbar-left');
+  if(!topbarLeft) return;
+  let navWrap = document.getElementById('ai-topbar-nav');
+  if(!navWrap){
+    navWrap = document.createElement('div');
+    navWrap.id = 'ai-topbar-nav';
+    navWrap.className = 'ai-nav-tabs';
+    navWrap.style.display = 'none';
+    navWrap.innerHTML = `
+      <button class="ai-nav-btn active" id="ai-nav-command" onclick="aiGoPage('command')">Command</button>
+      <button class="ai-nav-btn" id="ai-nav-followup" onclick="aiGoPage('followup')">Follow-ups</button>
+      <button class="ai-nav-btn" id="ai-nav-tiktok" onclick="aiGoPage('tiktok')">TikTok Intel</button>
+      <button class="ai-nav-btn" id="ai-nav-recovery" onclick="aiGoPage('recovery')">Recovery</button>
+      <button class="ai-nav-btn" id="ai-nav-property" onclick="aiGoPage('property')">Property Hub</button>
+      <button class="ai-nav-btn" id="ai-nav-performance" onclick="aiGoPage('performance')">Performance</button>
+    `;
+    topbarLeft.appendChild(navWrap);
+  }
+  // Show/hide based on current room
+  const room1Nav = document.getElementById('nav-cta');
+  if(currentRoom===2){
+    navWrap.style.display = 'flex';
+  } else {
+    navWrap.style.display = 'none';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  patchTopbarForRoom2();
+  if(typeof updateAIBadge === 'function') updateAIBadge();
+});
+</script>
 </body>
 </html>
