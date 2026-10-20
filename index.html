@@ -1331,12 +1331,12 @@ body.room2-active .btn-primary { background: linear-gradient(135deg,#2563eb,#7c3
 <div class="room-switcher" id="room-switcher">
   <button class="room-btn active" id="rbtn-1" onclick="switchRoom(1)">
     <span class="room-dot r1"></span>
-    Leads & Sales
+    Work Space
   </button>
   <div class="room-divider"></div>
   <button class="room-btn" id="rbtn-2" onclick="switchRoom(2)">
     <span class="room-dot r2"></span>
-    AI Command Center
+    Daily Life
     <span class="room-badge" id="ai-room-badge" style="display:none">3</span>
   </button>
 </div>
@@ -1351,12 +1351,13 @@ body.room2-active .btn-primary { background: linear-gradient(135deg,#2563eb,#7c3
       <div class="sidebar-logo">PD</div>
       <div>
         <div class="sidebar-brand-name">PropDesk</div>
-        <div class="sidebar-brand-sub">Agent Dashboard</div>
+        <div class="sidebar-brand-sub">Work Space</div>
       </div>
     </div>
   </div>
 
   <nav class="sidebar-nav">
+  <div id="workspace-nav">
     <div class="sidebar-section-label">Dashboard</div>
     <button class="nav-item active" onclick="goPage('overview');closeSidebarMobile()">
       <span class="nav-item-icon">◎</span> Overview
@@ -1381,6 +1382,10 @@ body.room2-active .btn-primary { background: linear-gradient(135deg,#2563eb,#7c3
     <button class="nav-item" onclick="goPage('allsales');closeSidebarMobile()">
       <span class="nav-item-icon">◈</span> All Records
     </button>
+  </div>
+  <div id="daily-life-nav" hidden><div class="sidebar-section-label">Daily Life</div><button class="nav-item" id="nav-dailytasks" onclick="goPage('dailytasks');closeSidebarMobile()"><span class="nav-item-icon">☑</span> Daily Tasks</button><div class="sidebar-section-label">Personal Finance</div>
+    <button class="nav-item" id="nav-repayments" onclick="goPage('repayments');closeSidebarMobile()"><span class="nav-item-icon">▤</span> Monthly Repayments</button>
+  </div>
   </nav>
 
   <div class="sidebar-footer">
@@ -1418,7 +1423,8 @@ body.room2-active .btn-primary { background: linear-gradient(135deg,#2563eb,#7c3
 <!-- ══════════════════════════════
      PAGE: OVERVIEW
 ══════════════════════════════ -->
-<div class="page active" id="page-overview">
+<section id="daily-tasks-top" hidden></section><div class="page" id="page-dailytasks"></div><div class="page" id="page-repayments"></div>
+  <div class="page active" id="page-overview">
   <!-- HERO -->
   <div class="overview-hero">
     <div class="hero-left">
@@ -1434,8 +1440,8 @@ body.room2-active .btn-primary { background: linear-gradient(135deg,#2563eb,#7c3
           <div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:4px;" id="hero-open-count">—</div>
         </div>
         <div>
-          <div class="hero-month-earn">🟢 2026 Closing Comm</div>
-          <div class="hero-earn-val" id="hero-earn">RM 0</div>
+          <div class="hero-month-earn">🟢 2026 Closing Comm <button id="closing-toggle" type="button" onclick="toggleClosingVisibility()" aria-controls="hero-earn" style="background:transparent;border:1px solid rgba(255,255,255,.25);border-radius:20px;color:#ddd;font-size:10px;padding:4px 8px;cursor:pointer;letter-spacing:0;text-transform:none">Hide amount</button></div>
+          <div class="closing-amount-wrap"><div class="hero-earn-val" id="hero-earn">RM 0</div><div class="hero-earn-val closing-placeholder" aria-label="Amount hidden">••••••</div></div>
           <div class="hero-earn-note" id="hero-month-sub">—</div>
         </div>
       </div>
@@ -2290,10 +2296,12 @@ if(targets.length===0){
 // ═══════════════════════════════════
 let currentPage = 'overview';
 
-const PAGE_TITLES={commissiontrack:'Commission Track',overview:'Overview',leads:'Leads',sales:'Sales & Commission',targets:'Targets',allsales:'All Sales Records',followup:'Follow-up Center'};
-const PAGE_CTAS={sales:'+ Record Sale',targets:'+ New Target',allsales:'+ Record Sale',followup:'+ Add Lead'};
+const PAGE_TITLES={dailytasks:'Daily Tasks',repayments:'Monthly Repayments',commissiontrack:'Commission Track',overview:'Overview',leads:'Leads',sales:'Sales & Commission',targets:'Targets',allsales:'All Sales Records',followup:'Follow-up Center'};
+const PAGE_CTAS={dailytasks:'+ Add Task',repayments:'+ Add Repayment',sales:'+ Record Sale',targets:'+ New Target',allsales:'+ Record Sale',followup:'+ Add Lead'};
 
 function goPage(p){
+  if(['repayments','dailytasks'].includes(p)&&currentRoom!==2){switchRoom(2);if(p!=='dailytasks')goPage(p);return;}
+  if(!['repayments','dailytasks'].includes(p)&&currentRoom===2){workSpacePage=p;switchRoom(1);return;}
   currentPage=p;
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.sidebar .nav-item').forEach(x=>x.classList.remove('active'));
@@ -2311,15 +2319,21 @@ function goPage(p){
   const titleEl=document.getElementById('topbar-title');
   if(titleEl) titleEl.textContent=PAGE_TITLES[p]||p;
   renderPage(p);
+  window.scrollTo({top:0,behavior:'instant'});
 }
 
 function navCTA(){
-  if(currentPage==='sales') openSaleModal();
+  if(currentPage==='dailytasks'){openDailyTaskComposer();}
+  else if(currentPage==='repayments') openRepayment();
+  else if(currentPage==='sales') openSaleModal();
   else if(currentPage==='targets') openTargetModal();
   else openLeadModal();
 }
 
 function renderPage(p){
+  renderDailyTasks();
+  if(p==='dailytasks'){document.getElementById('nav-dailytasks').classList.add('active');return;}
+  if(p==='repayments'){renderRepayments();document.getElementById('nav-repayments').classList.add('active');return;}
   if(p==='commissiontrack'){renderCommissionTrack();return;}
   if(p==='overview')  renderOverview();
   else if(p==='leads')    renderLeads();
@@ -4149,6 +4163,7 @@ async function pushSaleToSheet(s)  { await pushToSheet(s,'sale'); }
 async function pushTargetToSheet(t){ await pushToSheet(t,'target'); }
 
 async function syncAllToSheet(){
+  rpSyncNow();
   const url=getURL();
   if(!url){ showToast('No Sheet URL — check Settings'); return; }
   showToast('Syncing — '+leads.length+' leads, '+sales.length+' sales...');
@@ -4786,33 +4801,25 @@ const _origOverviewFn = window.renderOverview;
 // ══════════════════════════════════════════════════
 let currentRoom = 1;
 
+let workSpacePage='overview';
 function switchRoom(n) {
-  currentRoom = n;
-  document.getElementById('rbtn-1').classList.toggle('active', n===1);
-  document.getElementById('rbtn-2').classList.toggle('active', n===2);
-
-  const mainWrap = document.querySelector('.main-wrap');
-  const room2 = document.getElementById('room2-wrap');
-  const sidebar = document.getElementById('sidebar');
-  const topbar = document.querySelector('.topbar');
-  const aiFloat = document.getElementById('ai-float-wrap');
-
-  if(n===1){
-    mainWrap.style.display='flex';
-    mainWrap.style.flexDirection='column';
-    room2.classList.remove('active');
-    document.body.classList.remove('room2-active');
-    aiFloat.style.display='none';
-    // Re-render current Room 1 page
-    renderPage(currentPage);
-  } else {
-    mainWrap.style.display='none';
-    room2.classList.add('active');
-    document.body.classList.add('room2-active');
-    aiFloat.style.display='block';
-    // Show AI sidebar nav items
-    renderAIRoom();
-  }
+  if(currentRoom===1 && !['repayments','dailytasks'].includes(currentPage))workSpacePage=currentPage;
+  currentRoom=n===2?2:1;
+  document.getElementById('rbtn-1').classList.toggle('active',currentRoom===1);
+  document.getElementById('rbtn-2').classList.toggle('active',currentRoom===2);
+  document.getElementById('rbtn-1').setAttribute('aria-pressed',String(currentRoom===1));
+  document.getElementById('rbtn-2').setAttribute('aria-pressed',String(currentRoom===2));
+  document.getElementById('workspace-nav').hidden=currentRoom===2;
+  document.getElementById('daily-life-nav').hidden=currentRoom===1;
+  document.querySelector('.sidebar-brand-sub').textContent=currentRoom===2?'Daily Life':'Work Space';
+  document.querySelector('.main-wrap').style.display='flex';
+  document.getElementById('room2-wrap').classList.remove('active');
+  document.body.classList.remove('room2-active');
+  document.getElementById('ai-float-wrap').style.display='none';
+  const aiNav=document.getElementById('ai-topbar-nav');if(aiNav)aiNav.style.display='none';
+  document.getElementById('ai-room-badge').style.display='none';
+  goPage(currentRoom===2?'dailytasks':workSpacePage);
+  closeSidebarMobile();
 }
 
 // ══════════════════════════════════════════════════
@@ -5313,7 +5320,7 @@ function patchTopbarForRoom2(){
   }
   // Show/hide based on current room
   const room1Nav = document.getElementById('nav-cta');
-  if(currentRoom===2){
+  if(false){
     navWrap.style.display = 'flex';
   } else {
     navWrap.style.display = 'none';
@@ -5327,5 +5334,138 @@ document.addEventListener('DOMContentLoaded', function(){
 </script>
 <div class="overlay" id="receipt-overlay" onclick="if(event.target===this)this.classList.remove('open')"><div class="modal" style="max-width:460px"><div class="modal-header"><div class="modal-title">Update Commission Receipt</div><button class="modal-close" onclick="document.getElementById('receipt-overlay').classList.remove('open')">✕</button></div><div class="modal-body"><div id="receipt-buyer" style="font-weight:700;margin-bottom:10px"></div><div id="receipt-total" style="margin-bottom:18px"></div><label class="form-label">Commission received · 已收佣金 %</label><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button type="button" class="pct-preset-btn" data-receipt-pct="0" onclick="setReceiptPct(0)">0%</button><button type="button" class="pct-preset-btn" data-receipt-pct="25" onclick="setReceiptPct(25)">25%</button><button type="button" class="pct-preset-btn" data-receipt-pct="50" onclick="setReceiptPct(50)">50%</button><button type="button" class="pct-preset-btn" data-receipt-pct="75" onclick="setReceiptPct(75)">75%</button><button type="button" class="pct-preset-btn" data-receipt-pct="100" onclick="setReceiptPct(100)">100%</button></div><input class="form-input" id="receipt-pct" type="number" min="0" max="100" step="0.01" placeholder="Other percentage" oninput="updateReceiptPreview()"><div id="receipt-incentive-group" style="margin-top:18px"><label class="form-label">Extra Incentive</label><div style="display:flex;gap:8px"><button type="button" class="pct-preset-btn" data-incentive-paid="true" onclick="setIncentiveReceipt(true)">已收到</button><button type="button" class="pct-preset-btn" data-incentive-paid="false" onclick="setIncentiveReceipt(false)">还没收到</button></div><input type="hidden" id="receipt-incentive"></div><label class="form-label" style="margin-top:18px">Total received (RM) · 自动计算</label><input class="form-input" id="receipt-amount" readonly><div id="receipt-preview" style="font-size:12px;color:var(--text-2);margin-top:12px"></div></div><div class="modal-footer"><button class="btn btn-secondary" onclick="document.getElementById('receipt-overlay').classList.remove('open')">Cancel</button><button class="btn btn-primary" onclick="saveReceipt()">Save Receipt</button></div></div></div>
 <input id="receipt-import" type="file" accept="application/json" hidden onchange="importReceipts(this.files[0])">
-</body>
+
+<style>
+.rp-month-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:28px}.rp-month-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:23px;background:var(--surface);border:1px solid var(--border-md);border-radius:var(--r-lg);color:var(--text);font-family:var(--font);cursor:pointer;box-shadow:var(--shadow-sm);transition:border-color .2s,transform .2s}.rp-month-card:hover{transform:translateY(-2px);border-color:var(--blue)}.rp-month-card:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.rp-month-card.selected{border-color:var(--blue);background:var(--blue-bg)}.rp-month-label{font-size:13px;font-weight:700}.rp-month-total{font-size:27px;letter-spacing:-.04em;margin:16px 0 5px}.rp-month-caption{font-size:11px;color:var(--text-2)}.rp-month-balance{font-size:11px;display:flex;justify-content:space-between;gap:12px;width:100%;border-top:1px solid var(--border-md);padding-top:14px;margin-top:16px;color:var(--text-2)}.rp-month-balance b{color:var(--text)}.rp-month-link{font-size:11px;color:var(--blue);margin-top:14px;font-weight:600}.rp-breakdown{scroll-margin-top:80px;padding-top:8px}@media(max-width:1000px){.rp-month-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:550px){.rp-month-grid{grid-template-columns:1fr}.rp-month-total{font-size:28px}}.rp-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:20px}.rp-table-wrap{overflow-x:auto}.rp-note{font-size:12px;color:var(--text-2);line-height:1.7;margin:12px 0 22px}.rp-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}.rp-fields label{display:block;font-size:12px;margin-bottom:6px}.rp-overdue{color:var(--red);font-weight:700}@media(max-width:650px){#page-repayments .kpi-grid{grid-template-columns:1fr 1fr}.rp-fields{grid-template-columns:1fr}}
+</style>
+<div class="overlay" id="rp-overlay" onclick="if(event.target===this)closeRepayment()">
+<div class="modal" style="max-width:560px"><div class="modal-header"><div class="modal-title" id="rp-title">Add Repayment</div><button class="modal-close" onclick="closeRepayment()">✕</button></div>
+<form id="rp-form" onsubmit="saveRepayment(event)"><div class="modal-body"><div class="rp-fields">
+<div><label for="rp-name">Repayment name *</label><input class="form-input" id="rp-name" required maxlength="100" placeholder="e.g. Car loan / Mortgage / Card instalment"></div>
+<div><label for="rp-amount">Monthly amount (RM) *</label><input class="form-input" id="rp-amount" type="number" min="0.01" max="999999999" step="0.01" required></div>
+<div><label for="rp-day">Due day of month *</label><input class="form-input" id="rp-day" type="number" min="1" max="31" step="1" required><small>Shorter months use the last day of the month.</small></div>
+<div><label for="rp-start">Start month *</label><input class="form-input" id="rp-start" type="month" required></div>
+<div><label for="rp-end">End month (optional)</label><input class="form-input" id="rp-end" type="month"></div>
+<div><label for="rp-notes">Notes</label><input class="form-input" id="rp-notes" maxlength="300" placeholder="Bank or account reference"></div>
+</div><p class="rp-note">Changes affect unpaid months. Paid months retain their recorded amount. For a one-time payment, use the same start and end month.</p><div id="rp-error" role="alert" style="color:var(--red)"></div></div>
+<div class="modal-footer"><button type="button" class="btn btn-secondary" onclick="closeRepayment()">Cancel</button><button class="btn btn-primary" type="submit">Save</button></div></form></div></div>
+<script>
+const RP_KEY='propdesk_repayments_v1';
+let rpData=loadObj(RP_KEY,{items:[],paid:{}});
+if(!Array.isArray(rpData.items)||!rpData.paid||typeof rpData.paid!=='object')rpData={items:[],paid:{}};
+let rpMonth=rpLocalMonth(),rpEditing=null,rpForecastStart=rpLocalMonth(),rpExpanded=null;
+function rpLocalMonth(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function rpMoney(n){return 'RM '+Number(n).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function rpDue(item,month){const [y,m]=month.split('-').map(Number);return month+'-'+String(Math.min(item.day,new Date(y,m,0).getDate())).padStart(2,'0');}
+function rpCommit(){try{persist(RP_KEY,rpData);rpDirty=true;persist(RP_DIRTY_KEY,true);rpScheduleSync();return true;}catch(e){alert('Storage failed. Export a backup before continuing.');return false;}}
+function rpOffsetMonth(month,offset){const [y,m]=month.split('-').map(Number);const d=new Date(y,m-1+offset,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function rpMonthSummary(month){const paid=rpData.paid[month]||{};const items=rpData.items.filter(i=>i.start<=month&&(!i.end||i.end>=month));let total=0,settled=0;for(const i of items){const done=Object.prototype.hasOwnProperty.call(paid,i.id),amount=done?paid[i.id].amount:i.amount;total+=amount;if(done)settled+=amount;}return {total,paid:settled,outstanding:total-settled,count:items.length};}
+function rpMonthLabel(month){const [y,m]=month.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('en-MY',{month:'long',year:'numeric'});}
+function rpSelectMonth(month){rpExpanded=rpExpanded===month?null:month;rpMonth=month;renderRepayments();if(rpExpanded)document.getElementById('rp-breakdown').scrollIntoView({behavior:'smooth',block:'nearest'});}
+function renderRepayments(){
+ const active=rpData.items.filter(i=>i.start<=rpMonth&&(!i.end||i.end>=rpMonth));
+ const paidFor=rpData.paid[rpMonth]||{};
+ const amount=i=>Object.prototype.hasOwnProperty.call(paidFor,i.id)?paidFor[i.id].amount:i.amount;
+ const total=active.reduce((s,i)=>s+amount(i),0),paid=active.filter(i=>Object.prototype.hasOwnProperty.call(paidFor,i.id)).reduce((s,i)=>s+amount(i),0);
+ const now=new Date(),today=rpLocalMonth()+'-'+String(now.getDate()).padStart(2,'0');
+ const overdue=active.filter(i=>!Object.prototype.hasOwnProperty.call(paidFor,i.id)&&rpDue(i,rpMonth)<today).reduce((s,i)=>s+i.amount,0);
+ const forecast=Array.from({length:12},(_,n)=>rpMonthSummary(rpOffsetMonth(rpForecastStart,n))),forecastTotal=forecast.reduce((sum,m)=>sum+m.total,0),first=forecast[0];
+ document.getElementById('page-repayments').innerHTML=`<div class="rp-heading"><div><div class="rp-eyebrow">PAYMENT PLANNER</div><h2>Monthly Repayments</h2><p>A clearer view of what’s ahead.</p></div><button class="btn btn-primary" onclick="openRepayment()">+ Add Repayment</button></div>
+ <div class="rp-hero"><div class="rp-hero-main"><span class="rp-eyebrow">${rpMonthLabel(rpForecastStart)} · TOTAL DUE</span><div class="rp-hero-amount">${rpMoney(first.total)}</div><p>${first.count} scheduled repayment${first.count===1?'':'s'} <span>·</span> ${rpMoney(first.outstanding)} outstanding</p></div><div class="rp-hero-stats"><div><span>12-month commitment</span><strong>${rpMoney(forecastTotal)}</strong></div><div><span>Average per month</span><strong>${rpMoney(forecastTotal/12)}</strong></div></div></div>
+ <div class="rp-note rp-sync-line" id="rp-sync-status" role="status">${esc(rpSyncStatus)}</div><div class="rp-toolbar"><button class="btn btn-secondary" onclick="rpSyncNow()">Sync Google</button><button class="btn btn-secondary" onclick="rpReloadCloud()">Reload Google</button><label for="rp-month">Starting month</label><input class="form-input" style="width:auto" type="month" id="rp-month" value="${rpForecastStart}" onchange="if(this.value){rpForecastStart=this.value;rpMonth=this.value;rpExpanded=null;renderRepayments()}"><button class="btn btn-secondary" onclick="rpForecastStart=rpLocalMonth();rpMonth=rpForecastStart;rpExpanded=null;renderRepayments()">This Month</button><button class="btn btn-secondary" onclick="exportRepayments()">Export Backup</button><button class="btn btn-secondary" onclick="document.getElementById('rp-import').click()">Import Backup</button><input hidden type="file" accept="application/json" id="rp-import" onchange="importRepayments(this.files[0])"></div>
+ <div class="section-header"><div><div class="section-title">Your year at a glance</div><p class="rp-note" style="margin:5px 0">12 months ahead. Tap any month for the details.</p></div><button class="btn btn-primary" onclick="openRepayment()">+ Add Repayment</button></div>
+ <div class="rp-month-grid">${Array.from({length:12},(_,n)=>{const month=rpOffsetMonth(rpForecastStart,n),summary=rpMonthSummary(month),selected=rpExpanded===month;return `<button type="button" class="rp-month-card ${selected?'selected':''}" aria-expanded="${selected}" aria-controls="rp-breakdown" onclick="rpSelectMonth('${month}')"><span class="rp-month-label">${rpMonthLabel(month)}${month===rpLocalMonth()?'<span class="rp-current-badge">NOW</span>':''}</span><strong class="rp-month-total">${rpMoney(summary.total)}</strong><span class="rp-month-caption">Total due · ${summary.count} repayment${summary.count===1?'':'s'}</span><span class="rp-payment-progress" aria-hidden="true"><span style="width:${summary.total>0?Math.min(100,Math.round(summary.paid/summary.total*100)):0}%"></span></span><span class="rp-month-balance">Outstanding <b>${rpMoney(summary.outstanding)}</b></span><span class="rp-month-link">${selected?'Hide breakdown ↑':'View breakdown →'}</span></button>`;}).join('')}</div>
+ ${rpExpanded?`<section id="rp-breakdown" class="rp-breakdown"><div class="section-header"><h3>${rpMonthLabel(rpMonth)} — Breakdown</h3><button class="btn btn-secondary btn-sm" onclick="rpExpanded=null;renderRepayments()">Close</button></div>
+ <div class="kpi-grid">${[['Total Due',total],['Paid',paid],['Outstanding',total-paid],['Overdue',overdue]].map(([label,value])=>`<div class="kpi-card"><div class="kpi-label">${label}</div><div style="font-size:23px;font-weight:800;margin-top:12px">${rpMoney(value)}</div></div>`).join('')}</div>
+ <div class="section-header"><div class="section-title">${active.length} repayments</div><button class="btn btn-primary" onclick="openRepayment()">+ Add Repayment</button></div>
+ <div class="rp-table-wrap"><table class="sales-table"><thead><tr><th>Repayment</th><th>Amount</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>${active.map(i=>{const done=Object.prototype.hasOwnProperty.call(paidFor,i.id),due=rpDue(i,rpMonth);return `<tr><td><strong>${esc(i.name)}</strong><div class="rp-note" style="margin:3px 0">${esc(i.notes||'')}</div></td><td>${rpMoney(amount(i))}</td><td>${due}</td><td class="${!done&&due<today?'rp-overdue':''}">${done?'✓ Paid':due<today?'Overdue':'Unpaid'}</td><td><button class="btn btn-secondary btn-sm" onclick="toggleRepayment('${i.id}')">${done?'Mark Unpaid':'Mark Paid'}</button> <button class="btn btn-ghost btn-sm" onclick="openRepayment('${i.id}')">Edit</button></td></tr>`}).join('')||'<tr><td colspan="5" style="text-align:center;padding:32px">No repayments for this month. Click Add Repayment to get started.</td></tr>'}</tbody></table></div>
+ </section>`:''}
+ <details style="margin-top:24px"><summary style="cursor:pointer">All Repayment Plans · ${rpData.items.length}</summary><div class="rp-table-wrap" style="margin-top:12px"><table class="sales-table"><thead><tr><th>Name</th><th>Monthly Amount</th><th>Period</th><th>Actions</th></tr></thead><tbody>${rpData.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${rpMoney(i.amount)}</td><td>${i.start} to ${i.end||'Ongoing'}</td><td><button class="btn btn-ghost btn-sm" onclick="openRepayment('${i.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteRepayment('${i.id}')">Delete</button></td></tr>`).join('')}</tbody></table></div></details>`;
+}
+function openRepayment(id){rpEditing=id||null;const i=rpData.items.find(x=>x.id===id);document.getElementById('rp-form').reset();document.getElementById('rp-title').textContent=i?'Edit Repayment':'Add Repayment';for(const [key,value]of Object.entries(i||{start:rpMonth,day:1})){const el=document.getElementById('rp-'+key);if(el)el.value=value;}document.getElementById('rp-error').textContent='';document.getElementById('rp-overlay').classList.add('open');document.getElementById('rp-name').focus();}
+function closeRepayment(){document.getElementById('rp-overlay').classList.remove('open');}
+function saveRepayment(e){e.preventDefault();const val=k=>document.getElementById('rp-'+k).value.trim();const item={id:rpEditing||'rp_'+crypto.randomUUID(),name:val('name'),amount:Number(val('amount')),day:Number(val('day')),start:val('start'),end:val('end'),notes:val('notes')};if(!item.name||!Number.isFinite(item.amount)||item.amount<=0||!Number.isInteger(item.day)||item.day<1||item.day>31||!/^\d{4}-\d{2}$/.test(item.start)||(item.end&&item.end<item.start)){document.getElementById('rp-error').textContent='Check the amount, due day and date range. End month cannot precede start month.';return;}const idx=rpData.items.findIndex(i=>i.id===item.id);if(idx<0)rpData.items.push(item);else rpData.items[idx]=item;if(rpCommit()){closeRepayment();renderRepayments();}}
+function toggleRepayment(id){const i=rpData.items.find(x=>x.id===id);if(!i)return;const paid=rpData.paid[rpMonth]||(rpData.paid[rpMonth]={});if(Object.prototype.hasOwnProperty.call(paid,id))delete paid[id];else paid[id]={amount:i.amount,paidAt:new Date().toISOString()};if(rpCommit())renderRepayments();}
+function deleteRepayment(id){if(!confirm('Delete this plan and all its payment history? This cannot be undone.'))return;rpData.items=rpData.items.filter(i=>i.id!==id);Object.values(rpData.paid).forEach(p=>delete p[id]);if(rpCommit())renderRepayments();}
+function exportRepayments(){const blob=new Blob([JSON.stringify({version:1,...rpData},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='PropDesk-repayments-'+rpLocalMonth()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+async function importRepayments(file){if(!file)return;try{const d=JSON.parse(await file.text()),month=v=>typeof v==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(v);if(!Array.isArray(d.items)||!d.paid||Array.isArray(d.paid)||typeof d.paid!=='object')throw Error();const ids=new Set();for(const i of d.items){if(typeof i.id!=='string'||!/^rp_[a-zA-Z0-9-]+$/.test(i.id)||ids.has(i.id)||typeof i.name!=='string'||!i.name.trim()||typeof i.notes!=='string'||!Number.isFinite(i.amount)||i.amount<=0||!Number.isInteger(i.day)||i.day<1||i.day>31||!month(i.start)||(i.end!==''&&(!month(i.end)||i.end<i.start)))throw Error();ids.add(i.id);}for(const [m,records] of Object.entries(d.paid)){if(!month(m)||!records||Array.isArray(records)||typeof records!=='object')throw Error();for(const [id,r]of Object.entries(records)){if(!ids.has(id)||!r||!Number.isFinite(r.amount)||r.amount<=0||typeof r.paidAt!=='string')throw Error();}}if(!confirm('Import will replace all repayment records and sync the replacement to Google Sheets. Continue?'))return;rpData={items:d.items,paid:d.paid,tasks:Array.isArray(rpData.tasks)?rpData.tasks:[]};if(rpCommit())renderRepayments();}catch(e){alert('Import failed. Select a valid PropDesk repayment backup JSON file.');}}
+</script>
+
+<script>
+const RP_DIRTY_KEY='propdesk_repayments_pending_v1',RP_REV_KEY='propdesk_repayments_revision_v1';
+let rpDirty=loadObj(RP_DIRTY_KEY,false)===true,rpRevision=Number(localStorage.getItem(RP_REV_KEY)||0),rpSyncBusy=false,rpReady=false,rpTimer=null,rpSyncStatus='Connecting to Google Sheets…';
+function rpStatus(message){rpSyncStatus=message;const el=document.getElementById('rp-sync-status');if(el)el.textContent=message;}
+function rpScheduleSync(){clearTimeout(rpTimer);rpTimer=setTimeout(rpSyncNow,500);}
+async function rpReadCloud(){const r=await fetchFromSheet(getURL(),'repayments');if(!r||r.result!=='success'||r.version!==1||!r.data||!Array.isArray(r.data.items)||!r.data.paid)throw Error('Update and redeploy the supplied Apps Script to enable repayment sync.');return r;}
+async function rpInitCloud(){if(!getURL()){rpStatus('Saved locally. Configure a Google Apps Script URL in Settings.');return;}if(rpSyncBusy)return;rpSyncBusy=true;try{const r=await rpReadCloud();if(!rpDirty){if(r.revision===0&&rpData.items.length){rpDirty=true;persist(RP_DIRTY_KEY,true);}else{rpData=r.data;persist(RP_KEY,rpData);}rpRevision=r.revision;persist(RP_REV_KEY,rpRevision);}rpReady=true;rpStatus(rpDirty?'Local changes pending sync.':'Synced with Google Sheets.');if(currentPage==='repayments')renderRepayments();if(currentRoom===2)renderDailyTasks();}catch(e){rpStatus(e.message);}finally{rpSyncBusy=false;}if(rpReady&&rpDirty)rpScheduleSync();}
+async function rpSyncNow(){if(rpSyncBusy)return;if(!rpReady){await rpInitCloud();return;}if(!rpDirty){rpStatus('Synced with Google Sheets.');return;}rpSyncBusy=true;const snapshot=JSON.stringify(rpData),operation=crypto.randomUUID(),base=rpRevision;rpStatus('Syncing to Google Sheets…');try{pushToSheet({operation,baseRevision:base,data:JSON.parse(snapshot)},'repayments');let matched=false;for(let attempt=0;attempt<8;attempt++){await new Promise(r=>setTimeout(r,1200));const r=await rpReadCloud();if(r.operation===operation){rpRevision=r.revision;persist(RP_REV_KEY,rpRevision);matched=true;break;}if(r.revision!==base)throw Error('Google has newer changes. Export your local backup, then Reload Google before editing again.');}if(!matched)throw Error('Sync not confirmed. Local changes retained. Check deployment, then click Sync Google to retry.');if(JSON.stringify(rpData)===snapshot){rpDirty=false;persist(RP_DIRTY_KEY,false);}rpStatus(rpDirty?'More local changes pending sync.':'Synced with Google Sheets.');}catch(e){rpStatus(e.message);return;}finally{rpSyncBusy=false;}if(rpDirty)rpScheduleSync();}
+async function rpReloadCloud(){if(rpSyncBusy)return;if(rpDirty&&!confirm('Replace unsynced local repayment changes with Google data? Export a backup first if you want to keep them.'))return;rpSyncBusy=true;try{const r=await rpReadCloud();rpData=r.data;rpRevision=r.revision;rpDirty=false;rpReady=true;persist(RP_KEY,rpData);persist(RP_REV_KEY,rpRevision);persist(RP_DIRTY_KEY,false);rpStatus('Synced with Google Sheets.');if(currentPage==='repayments')renderRepayments();if(currentRoom===2)renderDailyTasks();}catch(e){rpStatus(e.message);}finally{rpSyncBusy=false;}}
+document.addEventListener('DOMContentLoaded',rpInitCloud);
+window.addEventListener('online',rpSyncNow);
+
+</script>
+
+<style>
+#page-repayments{--rp-blue:#0071e3;--rp-blue-soft:rgba(0,113,227,.06);--rp-line:rgba(0,0,0,.07);--rp-card:#fff;--rp-muted:#86868b;--rp-ink:#1d1d1f;max-width:1280px;padding-top:44px;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;color:var(--rp-ink)}
+.rp-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:38px}.rp-eyebrow{font-size:10px;font-weight:600;letter-spacing:.13em;color:var(--rp-muted)}.rp-heading h2{font-size:36px;font-weight:600;letter-spacing:-.045em;line-height:1.15;margin-top:10px}.rp-heading p{font-size:14px;color:var(--rp-muted);margin-top:12px;letter-spacing:-.01em}
+#page-repayments .btn{font-family:inherit;letter-spacing:0;transition:background .18s}#page-repayments .btn-primary{background:var(--rp-blue);color:white;border-radius:980px;padding:11px 19px;box-shadow:none;font-size:12px;font-weight:500}#page-repayments .btn-primary:hover{background:#0077ed;transform:none;box-shadow:none}#page-repayments .btn-secondary{background:transparent;border:1px solid var(--rp-line);box-shadow:none;backdrop-filter:none;color:var(--rp-ink)}#page-repayments .btn-ghost{color:var(--rp-blue)}
+.rp-hero{display:flex;justify-content:space-between;align-items:center;gap:40px;border-radius:24px;padding:38px 40px;background:var(--rp-card);border:1px solid var(--rp-line);color:var(--rp-ink)}.rp-hero .rp-eyebrow{font-size:10px;letter-spacing:.09em}.rp-hero-amount{font-size:clamp(34px,4vw,52px);font-weight:600;letter-spacing:-.055em;line-height:1.1;margin:19px 0 14px;font-variant-numeric:tabular-nums}.rp-hero p{font-size:12px;color:var(--rp-muted);line-height:1.8}.rp-hero p span{margin:0 8px}.rp-hero-stats{border-left:1px solid var(--rp-line);padding-left:42px;display:grid;gap:27px;min-width:230px}.rp-hero-stats span{font-size:11px;color:var(--rp-muted);display:block;margin-bottom:7px}.rp-hero-stats strong{font-size:22px;font-weight:500;letter-spacing:-.035em}
+#page-repayments .rp-sync-line{font-size:10px;color:var(--rp-muted);margin:14px 3px 28px;line-height:1.6;overflow-wrap:anywhere}.rp-sync-line:before{content:'';display:inline-block;vertical-align:middle;width:4px;height:4px;background:var(--rp-muted);border-radius:50%;margin-right:7px}
+#page-repayments .rp-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:38px;background:transparent;border:0;padding:0}#page-repayments .rp-toolbar .btn{font-size:10px;padding:7px 11px;border-radius:980px;color:var(--rp-muted)}#page-repayments .rp-toolbar .btn:hover{background:var(--rp-card);color:var(--rp-ink)}#page-repayments .rp-toolbar label{font-size:10px;color:var(--rp-muted);margin-left:10px}#page-repayments .rp-toolbar input[type=month]{font:11px inherit;color:var(--rp-ink);padding:7px 9px;border-radius:8px;border:1px solid var(--rp-line);background:var(--rp-card);max-width:155px}
+#page-repayments>.section-header{margin-bottom:22px}#page-repayments>.section-header .section-title{font-size:21px;font-weight:600;letter-spacing:-.035em}#page-repayments>.section-header .rp-note{font-size:12px;color:var(--rp-muted);margin-top:7px!important}#page-repayments>.section-header>.btn{display:none}
+#page-repayments .rp-month-grid{gap:16px;margin-bottom:32px}#page-repayments .rp-month-card{position:relative;border-radius:20px;background:var(--rp-card);border:1px solid var(--rp-line);padding:25px 26px 22px;box-shadow:none;transition:border-color .18s,background .18s,box-shadow .18s;transform:none;font-family:inherit;color:var(--rp-ink)}#page-repayments .rp-month-card:hover{transform:none;border-color:rgba(0,113,227,.28);box-shadow:0 4px 16px rgba(0,0,0,.025)}#page-repayments .rp-month-card.selected{background:var(--rp-card);border-color:var(--rp-blue);box-shadow:0 0 0 1px var(--rp-blue)}#page-repayments .rp-month-card:focus-visible{outline:3px solid rgba(0,113,227,.45);outline-offset:4px}.rp-month-label{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;font-size:12px!important;font-weight:500!important;color:var(--rp-ink)}.rp-current-badge{font-size:8px;font-weight:600;letter-spacing:.02em;color:var(--rp-blue);background:var(--rp-blue-soft);border-radius:980px;padding:4px 7px}#page-repayments .rp-month-total{font-size:30px;font-weight:600;letter-spacing:-.05em;margin:27px 0 6px;line-height:1.15;font-variant-numeric:tabular-nums}#page-repayments .rp-month-caption{font-size:10px;color:var(--rp-muted)}.rp-payment-progress{display:block;width:100%;height:2px;border-radius:2px;background:var(--rp-line);margin-top:26px;overflow:hidden}.rp-payment-progress>span{display:block;height:100%;background:var(--rp-blue)}#page-repayments .rp-month-balance{border:0;padding:0;margin-top:11px;font-size:10px;color:var(--rp-muted)}#page-repayments .rp-month-balance b{color:var(--rp-ink);font-weight:500}#page-repayments .rp-month-link{font-size:11px;font-weight:400;color:var(--rp-blue);margin-top:24px}
+#page-repayments .rp-breakdown{padding:28px;border-radius:24px;background:var(--rp-card);border:1px solid var(--rp-line);scroll-margin-top:80px}#page-repayments .rp-breakdown h3{font-size:20px;font-weight:600;letter-spacing:-.03em}#page-repayments .rp-breakdown .kpi-card{padding:18px;background:transparent;border:1px solid var(--rp-line);border-radius:14px;box-shadow:none;backdrop-filter:none;transform:none}#page-repayments .rp-breakdown .kpi-card:after{display:none}#page-repayments .rp-breakdown .kpi-label{color:var(--rp-muted)}#page-repayments .sales-table{background:transparent;box-shadow:none;border:1px solid var(--rp-line);backdrop-filter:none}#page-repayments .sales-table th{font-size:9px;color:var(--rp-muted);background:rgba(128,128,128,.035);padding:14px;font-weight:500}#page-repayments .sales-table td{padding:17px 14px;font-size:12px}#page-repayments .rp-overdue{color:#d94c42;font-weight:500}#page-repayments>details{padding:21px 23px;border-radius:16px;border:1px solid var(--rp-line);background:transparent;font-size:12px}#page-repayments>details summary{font-weight:500;color:var(--rp-muted)}#page-repayments .rp-note{color:var(--rp-muted)}
+#rp-overlay .modal{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;border-radius:22px}#rp-overlay .modal-title{font-weight:600;letter-spacing:-.025em}#rp-overlay .form-input{border-radius:10px}#rp-overlay small{display:block;font-size:10px;line-height:1.5;color:var(--text-3);margin-top:7px}
+.dark-mode #page-repayments{--rp-blue:#2997ff;--rp-blue-soft:rgba(41,151,255,.1);--rp-line:rgba(255,255,255,.09);--rp-card:#1c1c1e;--rp-muted:#98989d;--rp-ink:#f5f5f7}
+@media(max-width:700px){#page-repayments{padding-top:28px}.rp-heading{align-items:flex-start;gap:14px;margin-bottom:26px}.rp-heading h2{font-size:28px}.rp-heading>.btn{font-size:10px!important;padding:10px 13px!important}.rp-heading p{font-size:12px}.rp-hero{padding:27px;flex-direction:column;align-items:flex-start;gap:26px}.rp-hero-stats{min-width:0;width:100%;border-left:0;border-top:1px solid var(--rp-line);padding:22px 0 0;grid-template-columns:1fr 1fr;gap:18px}.rp-hero-stats strong{font-size:19px}.rp-hero-stats span{font-size:10px}#page-repayments .rp-month-card{padding:23px}#page-repayments .rp-breakdown{padding:18px}#page-repayments .rp-breakdown h3{font-size:17px}#page-repayments .rp-toolbar{margin-bottom:28px}.rp-month-grid{gap:12px!important}}
+@media(prefers-reduced-motion:reduce){#page-repayments .rp-month-card,#page-repayments .btn{transition:none}}
+</style>
+
+<style>
+#workspace-nav[hidden],#daily-life-nav[hidden]{display:none!important}
+#workspace-nav,#daily-life-nav{width:100%}
+#ai-room-badge,#ai-topbar-nav,#ai-float-wrap,#room2-wrap{display:none!important}
+.room-dot.r2{background:#a1a1a6;box-shadow:none}
+#rbtn-2.active .room-dot{background:#0071e3;box-shadow:none}
+</style>
+<script>document.addEventListener('DOMContentLoaded',()=>switchRoom(1));</script>
+<style>
+.closing-placeholder{display:none}.closing-hidden #hero-earn{display:none}.closing-hidden .closing-placeholder{display:block}
+#daily-tasks-top[hidden]{display:none!important}#daily-tasks-top{width:calc(100% - 72px);max-width:1208px;margin:32px auto 4px;padding:28px;background:var(--surface-solid);border:1px solid var(--border-md);border-radius:22px;font-family:-apple-system,BlinkMacSystemFont,sans-serif}.dt-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.dt-eyebrow{font-size:9px;letter-spacing:.14em;color:var(--text-3);font-weight:600}.dt-heading h2{font-size:26px;letter-spacing:-.04em;margin:7px 0}.dt-heading p{font-size:12px;color:var(--text-2)}.dt-counter{font-size:22px;color:#0071e3;font-weight:500}.dt-add{display:flex;gap:12px}.dt-add input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--border-md);border-radius:12px;background:var(--surface-2);color:var(--text);font:13px -apple-system,BlinkMacSystemFont,sans-serif}.dt-add .btn-primary{background:#0071e3;color:white;box-shadow:none}.dt-row{padding:12px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}.dt-row label{display:flex;align-items:center;gap:12px;font-size:14px;min-width:0;overflow-wrap:anywhere}.dt-row input{width:18px;height:18px;accent-color:#0071e3;flex-shrink:0}.dt-done{text-decoration:line-through;color:var(--text-3)}.dt-empty{color:var(--text-3);font-size:12px;padding:18px 0}.dt-history{font-size:12px;color:var(--text-2);margin-top:18px}.dt-history summary{cursor:pointer}.dt-history-day{margin-top:16px}.dt-history-day p{padding:6px 0;overflow-wrap:anywhere}#page-dailytasks{padding:0;min-height:0}@media(max-width:650px){#daily-tasks-top{width:calc(100% - 32px);padding:20px;margin-top:22px}.dt-add{gap:7px}.dt-add .btn{padding:9px 12px;font-size:11px}}
+</style><script>
+function dtToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dtTasks(){if(!Array.isArray(rpData.tasks))rpData.tasks=[];return rpData.tasks;}
+let dtComposerOpen=false;
+function dtDateOffset(offset){const d=new Date();d.setDate(d.getDate()+offset);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dtDateLabel(date,options={weekday:'long',month:'short',day:'numeric'}){return new Date(date+'T12:00:00').toLocaleDateString('en-MY',options);}
+function dtTaskRows(tasks){return tasks.slice().sort((a,b)=>Number(a.done)-Number(b.done)).map(t=>`<div class="dt-row"><label><input type="checkbox" ${t.done?'checked':''} onchange="toggleDailyTask('${t.id}')"><span class="${t.done?'dt-done':''}">${esc(t.title)}</span></label><button type="button" class="dt-remove" onclick="deleteDailyTask('${t.id}')" aria-label="Delete task">×</button></div>`).join('');}
+function openDailyTaskComposer(){dtComposerOpen=true;renderDailyTasks();document.getElementById('dt-title').focus();}
+function closeDailyTaskComposer(){dtComposerOpen=false;renderDailyTasks();}
+function renderDailyTasks(){
+ const draftTitle=dtComposerOpen?document.getElementById('dt-title')?.value:undefined,draftDate=dtComposerOpen?document.getElementById('dt-date')?.value:undefined;
+ const el=document.getElementById('daily-tasks-top');el.hidden=currentRoom!==2||currentPage!=='dailytasks';if(el.hidden)return;
+ const today=dtToday(),all=dtTasks(),tasks=all.filter(t=>t.date===today),done=tasks.filter(t=>t.done).length,upcoming=all.filter(t=>t.date>today),overdue=all.filter(t=>t.date<today&&!t.done),nextDays=Array.from({length:7},(_,i)=>dtDateOffset(i+1)),futureDates=[...new Set(upcoming.filter(t=>t.date>nextDays[6]).map(t=>t.date))].sort();
+ el.innerHTML=`<div class="dt-topbar"><div><div class="dt-eyebrow">YOUR PERSONAL AGENDA</div><h2>Make room for your day.</h2><p>A little clarity. A little more focus.</p></div><button type="button" class="dt-primary" onclick="openDailyTaskComposer()">+ Add Task</button></div>
+ ${dtComposerOpen?`<form class="dt-composer" onsubmit="addDailyTask(event)"><div class="dt-composer-title">New task<button type="button" class="dt-remove" onclick="closeDailyTaskComposer()" aria-label="Close new task">×</button></div><div class="dt-compose-fields"><label class="dt-title-field">TASK<input id="dt-title" maxlength="200" required placeholder="What needs to get done?" autocomplete="off"></label><label>DATE<input id="dt-date" type="date" required value="${today}"></label><button class="dt-primary" type="submit">Add Task</button></div></form>`:''}
+ <div class="dt-agenda-layout"><section class="dt-today"><div class="dt-section-top"><div><div class="dt-eyebrow">${dtDateLabel(today,{weekday:'long'}).toUpperCase()}</div><h3>Today<span class="dt-today-dot"></span></h3><p>${dtDateLabel(today,{month:'long',day:'numeric',year:'numeric'})}</p></div><span class="dt-today-count">${tasks.length-done}<small>remaining</small></span></div><div class="dt-completion"><span>${done} of ${tasks.length} complete</span><span>${tasks.length?Math.round(done/tasks.length*100):0}%</span></div><div class="dt-progress"><span style="width:${tasks.length?done/tasks.length*100:0}%"></span></div><div class="dt-list">${dtTaskRows(tasks)||'<div class="dt-clear"><span>○</span><strong>Your day is open.</strong><p>Add something you’d like to focus on.</p></div>'}</div></section>
+ <section class="dt-upcoming"><div class="dt-upcoming-title"><h3>Coming up</h3><span>NEXT 7 DAYS</span></div>${nextDays.map((date,i)=>{const day=upcoming.filter(t=>t.date===date);return `<div class="dt-upcoming-day"><div class="dt-day-label"><strong>${i===0?'Tomorrow':dtDateLabel(date,{weekday:'long'})}</strong><span>${dtDateLabel(date,{month:'short',day:'numeric'})}</span></div>${dtTaskRows(day)||'<p class="dt-no-plans">Nothing planned</p>'}</div>`}).join('')}</section></div>
+ ${overdue.length?`<details class="dt-history dt-overdue"><summary>Earlier tasks · ${overdue.length} still open</summary>${dtTaskRows(overdue.map(t=>({...t,title:t.title+' · '+dtDateLabel(t.date)})))}</details>`:''}
+ ${futureDates.length?`<details class="dt-history"><summary>Further ahead · ${futureDates.length} days planned</summary>${futureDates.map(date=>`<div class="dt-history-day"><strong>${dtDateLabel(date)}</strong>${dtTaskRows(upcoming.filter(t=>t.date===date))}</div>`).join('')}</details>`:''}
+ <details class="dt-history"><summary>Task history</summary>${[...new Set(all.filter(t=>t.date<today&&t.done).map(t=>t.date))].sort().reverse().map(date=>`<div class="dt-history-day"><strong>${dtDateLabel(date)}</strong>${dtTaskRows(all.filter(t=>t.date===date&&t.done))}</div>`).join('')||'<p class="dt-empty">Completed past tasks will appear here.</p>'}</details>`;
+ if(dtComposerOpen&&draftTitle!==undefined){document.getElementById('dt-title').value=draftTitle;if(draftDate)document.getElementById('dt-date').value=draftDate;}
+}
+function addDailyTask(e){e.preventDefault();const title=document.getElementById('dt-title').value.trim(),date=document.getElementById('dt-date').value;if(!title||!/^\d{4}-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(date)||!Number.isFinite(new Date(date+'T12:00:00').getTime()))return;dtTasks().push({id:'dt_'+crypto.randomUUID(),title,date,done:false});rpCommit();dtComposerOpen=false;renderDailyTasks();}
+
+function toggleDailyTask(id){const t=dtTasks().find(t=>t.id===id);if(t)t.done=!t.done;rpCommit();renderDailyTasks();}
+function deleteDailyTask(id){if(!confirm('Delete this task?'))return;rpData.tasks=dtTasks().filter(t=>t.id!==id);rpCommit();renderDailyTasks();}
+function applyClosingVisibility(){document.body.classList.toggle('closing-hidden',localStorage.getItem('propdesk_hide_closing')==='1');const b=document.getElementById('closing-toggle');if(b){const hidden=document.body.classList.contains('closing-hidden');b.textContent=hidden?'Show amount':'Hide amount';b.setAttribute('aria-pressed',String(hidden));}}
+function toggleClosingVisibility(){localStorage.setItem('propdesk_hide_closing',localStorage.getItem('propdesk_hide_closing')==='1'?'0':'1');applyClosingVisibility();}
+document.addEventListener('DOMContentLoaded',()=>{applyClosingVisibility();renderDailyTasks();});
+setInterval(()=>{if(currentRoom===2&&!dtComposerOpen)renderDailyTasks();},60000);
+window.addEventListener('focus',()=>{if(currentRoom===2&&!dtComposerOpen)renderDailyTasks();});
+
+</script><style>
+#daily-tasks-top{background:transparent;border:0;padding:8px 0 16px;margin-top:38px;color:var(--text);max-width:1208px}.dt-topbar{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:30px}.dt-topbar h2{font-size:32px;line-height:1.2;font-weight:600;letter-spacing:-.045em;margin-top:10px}.dt-topbar p{font-size:13px;color:var(--text-3);margin-top:10px}.dt-eyebrow{font-size:9px;letter-spacing:.14em;font-weight:600}.dt-primary{border:0;border-radius:980px;background:#0071e3;color:white;font:500 12px -apple-system,BlinkMacSystemFont,sans-serif;padding:12px 20px;cursor:pointer;white-space:nowrap}.dt-primary:hover{background:#0077ed}.dt-primary:focus-visible,.dt-remove:focus-visible{outline:3px solid #0071e3;outline-offset:3px}.dt-agenda-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}.dt-today,.dt-upcoming{background:var(--surface-solid);border:1px solid var(--border-md);border-radius:23px;padding:28px}.dt-section-top{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:28px}.dt-section-top h3{font-size:28px;letter-spacing:-.04em;font-weight:600;margin:8px 0}.dt-today-dot{display:inline-block;width:6px;height:6px;background:#0071e3;border-radius:50%;margin-left:9px;vertical-align:middle}.dt-section-top p{font-size:11px;color:var(--text-3)}.dt-today-count{font-size:40px;font-weight:500;letter-spacing:-.05em;text-align:right}.dt-today-count small{display:block;font-size:10px;letter-spacing:0;color:var(--text-3);font-weight:400;margin-top:3px}.dt-completion{display:flex;justify-content:space-between;font-size:10px;color:var(--text-3)}.dt-progress{height:3px;background:var(--surface-3);border-radius:4px;margin:10px 0 15px;overflow:hidden}.dt-progress>span{display:block;height:100%;background:#0071e3}.dt-row{padding:15px 0;min-height:48px}.dt-row:last-child{border-bottom:0}.dt-row label{font-size:13px;line-height:1.6}.dt-row input{appearance:none;width:18px;height:18px;border:1px solid var(--border-md);border-radius:50%;background:transparent;cursor:pointer;display:grid;place-content:center}.dt-row input:checked{background:#0071e3;border-color:#0071e3}.dt-row input:checked:after{content:'✓';color:white;font-size:12px}.dt-row input:focus-visible{outline:2px solid #0071e3;outline-offset:3px}.dt-remove{background:transparent;border:0;color:var(--text-3);font-size:19px;cursor:pointer;padding:4px 7px;flex-shrink:0}.dt-remove:hover{color:var(--red)}.dt-clear{display:flex;flex-direction:column;align-items:center;text-align:center;padding:45px 10px 40px;gap:10px}.dt-clear>span{font-size:32px;color:var(--text-3);font-weight:300}.dt-clear strong{font-size:15px;font-weight:500}.dt-clear p{font-size:12px;color:var(--text-3)}.dt-upcoming-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:23px;gap:10px}.dt-upcoming-title h3{font-size:18px;letter-spacing:-.03em;font-weight:600}.dt-upcoming-title>span{font-size:8px;color:var(--text-3);letter-spacing:.1em}.dt-upcoming-day{padding:15px 0;border-top:1px solid var(--border)}.dt-day-label{display:flex;justify-content:space-between;gap:10px;font-size:11px;align-items:center}.dt-day-label strong{font-weight:500}.dt-day-label>span{color:var(--text-3);font-size:10px}.dt-upcoming-day .dt-row{padding:10px 0 0;border:0;min-height:0}.dt-no-plans{font-size:10px;color:var(--text-3);margin-top:9px}.dt-composer{background:var(--surface-solid);border:1px solid var(--border-md);border-radius:18px;padding:22px;margin-bottom:24px}.dt-composer-title{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;margin-bottom:16px}.dt-compose-fields{display:flex;align-items:end;gap:12px}.dt-compose-fields label{display:flex;flex-direction:column;gap:8px;font-size:9px;color:var(--text-3);letter-spacing:.08em}.dt-title-field{flex:1;min-width:0}.dt-compose-fields input{border:1px solid var(--border-md);background:var(--surface-2);border-radius:10px;padding:12px;font:13px -apple-system,BlinkMacSystemFont,sans-serif;color:var(--text);min-width:0;letter-spacing:0}.dt-history{background:var(--surface-solid);border:1px solid var(--border-md);border-radius:15px;padding:17px 20px;margin-top:16px;font-size:11px}.dt-history-day>strong{font-size:11px;color:var(--text-3);font-weight:500}.dt-overdue summary{color:var(--orange)}.dark-mode .dt-primary{background:#0a84ff}@media(max-width:850px){.dt-agenda-layout{grid-template-columns:1fr}.dt-compose-fields{flex-wrap:wrap}.dt-title-field{flex-basis:100%}.dt-compose-fields>label:not(.dt-title-field){flex:1}.dt-topbar h2{font-size:27px}.dt-today,.dt-upcoming{padding:23px}}@media(max-width:550px){#daily-tasks-top{padding:4px 0;margin-top:26px}.dt-topbar{gap:10px;align-items:flex-start}.dt-topbar h2{font-size:24px}.dt-topbar .dt-primary{padding:10px 14px;font-size:10px}.dt-topbar p{font-size:11px}.dt-topbar .dt-eyebrow{font-size:8px}.dt-agenda-layout{gap:16px}.dt-composer{padding:18px}}
+
+</style></body>
 </html>
